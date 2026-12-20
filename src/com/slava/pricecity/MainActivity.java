@@ -105,7 +105,6 @@ public class MainActivity extends Activity {
             priceQueue = new JSONArray(jsonItems);
             priceResults = new JSONArray();
             priceIndex = 0;
-            priceWeb.bringToFront();
             priceLoading.setVisibility(android.view.View.VISIBLE);
             priceLoading.bringToFront();
             nextPriceItem();
@@ -115,7 +114,6 @@ public class MainActivity extends Activity {
     private void nextPriceItem() {
         if (priceQueue == null || priceIndex >= priceQueue.length()) {
             priceLoading.setVisibility(android.view.View.GONE);
-            web.bringToFront();
             String js = "window.onLivePrices && window.onLivePrices(" + JSONObject.quote(priceResults.toString()) + ")";
             web.evaluateJavascript(js, null);
             return;

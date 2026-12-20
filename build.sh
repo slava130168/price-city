@@ -14,7 +14,7 @@ mkdir -p build/compiled build/classes build/dex
 "$BT/aapt2" link -o build/app-unsigned.apk -I "$PLATFORM" \
   --manifest AndroidManifest.xml -A assets build/compiled/res.zip
 
-javac -source 17 -target 17 -cp "$PLATFORM" -d build/classes \
+javac -encoding UTF-8 -source 17 -target 17 -cp "$PLATFORM" -d build/classes \
   src/com/slava/pricecity/MainActivity.java
 
 "$BT/d8" --lib "$PLATFORM" --output build/dex build/classes/com/slava/pricecity/*.class

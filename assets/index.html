@@ -91,7 +91,7 @@ footer{text-align:center;color:#94a3b8;font-size:12px;padding:18px}
   <div id="list"></div>
 
 </main>
-<footer>מחיר בעיר • גרסה 3.0</footer>
+<footer>מחיר בעיר • גרסה 3.1</footer>
 
 <script>
 const CITIES=["כל הארץ","אשדוד","תל אביב","ירושלים","חיפה","באר שבע","ראשון לציון","פתח תקווה","נתניה","אילת"];
@@ -415,11 +415,19 @@ const STORE_GROUPS={
 };
 function relevantStores(query){
   const q=(query||"").toLowerCase();
-  if(/roborock|dyson|dreame|irobot|שואב/.test(q))return ["KSP","אייבורי","באג","מחסני חשמל","א.ל.מ"];
-  if(/nutrilon|similac|materna|aptamil|חיתול|pampers|huggies/.test(q))return ["סופר-פארם","Be","שופרסל","רמי לוי","שילב"];
+  if(/roborock|dyson|dreame|irobot|שואב|טלוויז|מסך|מחשב|אייפון|iphone|samsung|טלפון|אוזניות|מקרר|מזגן|מכונת כביסה|תנור|מיקרוגל|קונסול|playstation|xbox/.test(q))return ["KSP","אייבורי","באג","מחסני חשמל","א.ל.מ"];
+  if(/nutrilon|similac|materna|aptamil|חיתול|pampers|huggies|תינוק|עגלה|טיולון/.test(q))return ["סופר-פארם","Be","שופרסל","רמי לוי","שילב"];
+  if(/חלב|לחם|ביצים|גבינה|קוטג|יוגורט|שוקולד|קפה|סוכר|קמח|אורז|פסטה|טונה|שמן|בירה|יין|במבה|ביסלי/.test(q))return ["שופרסל","רמי לוי","יוחננוף","ויקטורי","קרפור"];
+  if(/שמפו|סבון|משחת שיניים|דאודורנט|קרם|ויטמין|בושם|אקמול/.test(q))return ["סופר-פארם","Be","שופרסל","רמי לוי"];
+  if(/נעל|hoka|nike|adidas|אופניים|הליכון|משקולות|יוגה|כדור/.test(q))return ["מגה ספורט","מצמן","באג","KSP"];
+  if(/ספה|מזרן|מיטה|ארון|שולחן|כיסא|שטיח|וילון|מנורה|איקאה/.test(q))return ["איקאה","מחסני חשמל","א.ל.מ","באג"];
+  if(/חולצה|מכנס|שמלה|תיק|שעון|משקפי|בגד/.test(q))return ["באג","מגה ספורט","איקאה","KSP"];
+  if(/לגו|lego|צעצוע|בובה|פאזל|משחק/.test(q))return ["טויס אר אס","באג","שילב","KSP"];
+  if(/צמיג|מצבר|רכב|שמן מנוע/.test(q))return ["אוטו דיפו","KSP","באג"];
+  if(/כלב|חתול|מזון לחיות/.test(q))return ["פט פוינט","שופרסל","רמי לוי"];
   for(const[r,c]of KEYWORD_SUB)if(r.test(q)&&STORE_GROUPS[c])return STORE_GROUPS[c];
   if(cat!=="הכל"&&STORE_GROUPS[cat])return STORE_GROUPS[cat];
-  return ["KSP","אייבורי","באג","מחסני חשמל","א.ל.מ"];
+  return ["KSP","באג","שופרסל","סופר-פארם","מגה ספורט","איקאה","מחסני חשמל","רמי לוי"];
 }
 function searchAllSites(query){
   const q=(query||"").trim()||"מבצעים";

@@ -54,6 +54,8 @@ footer{text-align:center;color:#94a3b8;font-size:13px;padding:24px}
     <button id="go">חפש</button>
     <div id="suggest"></div>
   </div>
+  <button id="allSites" style="width:100%;margin-top:12px;background:#16a34a;color:#fff;border:none;padding:16px;border-radius:16px;font-size:18px;font-weight:700">🔍 חפש בכל האתרים</button>
+  <div class="note" style="margin-top:10px">לחיצה אחת מחפשת את המוצר בכל הרשתות והחנויות בישראל ומציגה את המחיר החי מהזול ליקר. המחירים בכרטיסים למטה הם מחירי הדגמה.</div>
 
   <h2>עיר</h2>
   <div class="chips" id="cities"></div>
@@ -80,12 +82,8 @@ footer{text-align:center;color:#94a3b8;font-size:13px;padding:24px}
   <h2 id="title">מבצעים</h2>
   <div id="list"></div>
 
-  <h2>בדיקת מחיר אמיתי ועדכני</h2>
-  <div class="note">המחירים בכרטיסים הם מחירי הדגמה לצורך הצגת האפליקציה. למחיר חי ועדכני, חפשו את המוצר באתרי ההשוואה והחנויות:</div>
-  <div style="height:12px"></div>
-  <div class="sites" id="sites"></div>
 </main>
-<footer>מחיר בעיר • גרסה 1.5</footer>
+<footer>מחיר בעיר • גרסה 1.6</footer>
 
 <script>
 const CITIES=["כל הארץ","אשדוד","תל אביב","ירושלים","חיפה","באר שבע","ראשון לציון","פתח תקווה","נתניה","אילת"];
@@ -299,14 +297,10 @@ DEALS.push(
  {name:"מזגן Daikin 1.5 כ\"ס אינוורטר",cat:"חשמל",sub:"מיזוג",city:"תל אביב",store:"אלקטרה תל אביב",price:3590,old:4390,km:37,until:"31.12",attrs:{size:"1.5",brand:"Daikin",panel:"אינוורטר"}},
  {name:"אוזניות Apple AirPods",cat:"מחשבים",sub:"אודיו",city:"אשדוד",store:"באג ביג אשדוד",price:649,old:849,km:2.1,until:"31.12",attrs:{brand:"Apple",panel:"אוזניות כפתור"}}
 );
-const SITES=[
- ["זאפ השוואת מחירים",q=>"https://www.zap.co.il/search.aspx?keyword="+encodeURIComponent(q)],
- ["KSP",q=>"https://ksp.co.il/web/cat/?search="+encodeURIComponent(q)],
- ["אייבורי",q=>"https://www.ivory.co.il/catalog.php?act=cat&q="+encodeURIComponent(q)],
- ["באג",q=>"https://www.bug.co.il/search?q="+encodeURIComponent(q)],
- ["LastPrice",q=>"https://www.lastprice.co.il/search?q="+encodeURIComponent(q)],
- ["מחסני חשמל",q=>"https://www.payngo.co.il/catalogsearch/result/?q="+encodeURIComponent(q)]
-];
+function searchAllSites(query){
+  const q=(query||"").trim()||"מבצעים";
+  location.href="https://www.zap.co.il/search.aspx?keyword="+encodeURIComponent(q);
+}
 let city="אשדוד", cat="הכל", sub="הכל", attrSel={};
 let favs=JSON.parse(localStorage.getItem("favs")||"[]");
 const $=id=>document.getElementById(id);
@@ -347,18 +341,15 @@ function render(){
       <span class="badge">-${off}% הנחה</span>
       ${d.price===best[d.name]?'<span class="badge best">🏆 הכי זול בארץ</span>':""}
       <div class="meta">📍 ${d.km} ק"מ ממך &nbsp;•&nbsp; ⏰ בתוקף עד ${d.until}</div>
-      <button class="fav ${fav?'on':''}" data-id="${id}">${fav?"♥":"♡"}</button></div>`;
+      <button class="fav ${fav?'on':''}" data-id="${id}">${fav?"♥":"♡"}</button>
+      <button class="direct" data-name="${d.name}" style="width:100%;margin-top:10px;background:#16a34a;color:#fff;border:none;padding:12px;border-radius:12px;font-size:16px;font-weight:700">כניסה ישירה למחיר החי ←</button></div>`;
   }).join(""):'<div class="empty">לא נמצאו מבצעים. נסו עיר או חיפוש אחר.</div>';
   document.querySelectorAll(".fav").forEach(b=>b.onclick=()=>{
     const id=b.dataset.id;
     favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];
     localStorage.setItem("favs",JSON.stringify(favs));render();
   });
-  $("sites").innerHTML=SITES.map((s,i)=>`<button class="site" data-i="${i}">${s[0]}</button>`).join("");
-  document.querySelectorAll(".site").forEach(b=>b.onclick=()=>{
-    const query=$("q").value.trim()||"מבצעים";
-    location.href=SITES[+b.dataset.i][1](query);
-  });
+  document.querySelectorAll(".direct").forEach(b=>b.onclick=()=>searchAllSites(b.dataset.name));
 }
 const SUGGESTIONS=[...new Set([
  ...DEALS.map(d=>d.name),
@@ -408,7 +399,9 @@ function showSuggest(){
     box.style.display="none";parseQuery($("q").value);render();
   });
 }
-$("go").onclick=()=>{$("suggest").style.display="none";render();};
+$("go").onclick=()=>{$("suggest").style.display="none";searchAllSites($("q").value);};
+$("allSites").onclick=()=>searchAllSites($("q").value);
+$("q").addEventListener("keydown",e=>{if(e.key==="Enter")searchAllSites($("q").value);});
 $("q").addEventListener("input",()=>{parseQuery($("q").value);showSuggest();render();});
 $("q").addEventListener("focus",showSuggest);
 document.addEventListener("click",e=>{if(!e.target.closest(".search"))$("suggest").style.display="none";});

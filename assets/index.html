@@ -91,7 +91,7 @@ footer{text-align:center;color:#94a3b8;font-size:12px;padding:18px}
   <div id="list"></div>
 
 </main>
-<footer>מחיר בעיר • גרסה 2.7</footer>
+<footer>מחיר בעיר • גרסה 2.8</footer>
 
 <script>
 const CITIES=["כל הארץ","אשדוד","תל אביב","ירושלים","חיפה","באר שבע","ראשון לציון","פתח תקווה","נתניה","אילת"];
@@ -486,7 +486,8 @@ const STORE_CLUBS={
  "קרפור":[["ביחד בשבילך","שובר סופר"],["הייטקזון","שובר מוזל"]]
 };
 function storeClubsHtml(store,q){
-  const clubs=STORE_CLUBS[store]||[["הייטקזון","בדוק שובר מוזל"],["ביחד בשבילך","בדוק שובר מוזל"]];
+  const clubs=(STORE_CLUBS[store]||[]).slice(0,4);
+  if(!clubs.length)return "";
   return `<div style="margin-top:9px;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:12px;padding:9px 11px">
     <div style="font-weight:800;color:#5b21b6;font-size:13px">🎟️ מועדונים והנחות ב${store}</div>`+
     clubs.map(([club,benefit])=>{

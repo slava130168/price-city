@@ -67,6 +67,7 @@ public class MainActivity extends Activity {
             }
         }, "Android");
         FrameLayout root = new FrameLayout(this);
+        rootLayout = root;
         priceWeb = new WebView(this);
         WebSettings ps0 = priceWeb.getSettings();
         ps0.setJavaScriptEnabled(true);
@@ -93,70 +94,70 @@ public class MainActivity extends Activity {
     }
 
 
-    private JSONArray priceQueue;
     private JSONArray priceResults;
-    private int priceIndex;
+    private int priceRemaining;
     private WebView priceWeb;
-    private boolean priceBusy;
     private TextView priceLoading;
+    private FrameLayout rootLayout;
 
     private void startPriceQueue(String jsonItems) {
         try {
-            priceQueue = new JSONArray(jsonItems);
+            JSONArray items = new JSONArray(jsonItems);
             priceResults = new JSONArray();
-            priceIndex = 0;
+            priceRemaining = items.length();
             priceLoading.setVisibility(android.view.View.VISIBLE);
             priceLoading.bringToFront();
-            nextPriceItem();
+            if (priceRemaining == 0) { finishAllPrices(); return; }
+            for (int i = 0; i < items.length(); i++) {
+                JSONObject item = items.optJSONObject(i);
+                if (item != null) loadPriceItem(item);
+                else priceRemaining--;
+            }
         } catch (Exception ignored) {}
     }
 
-    private void nextPriceItem() {
-        if (priceQueue == null || priceIndex >= priceQueue.length()) {
-            priceLoading.setVisibility(android.view.View.GONE);
-            String js = "window.onLivePrices && window.onLivePrices(" + JSONObject.quote(priceResults.toString()) + ")";
-            web.evaluateJavascript(js, null);
-            return;
-        }
-        JSONObject item = priceQueue.optJSONObject(priceIndex);
-        if (item == null) { priceIndex++; nextPriceItem(); return; }
-        priceBusy = true;
-        final JSONObject current = item;
-        priceLoading.setText("טוען מחיר מ" + current.optString("store") + "…");
-        priceWeb.setWebViewClient(new WebViewClient() {
-            @Override
-            public void onPageFinished(WebView view, String url) {
-                view.postDelayed(() -> extractPrice(view, current), 2500);
+    private void loadPriceItem(JSONObject item) {
+        WebView wv = new WebView(this);
+        WebSettings ps = wv.getSettings();
+        ps.setJavaScriptEnabled(true);
+        ps.setDomStorageEnabled(true);
+        ps.setUserAgentString("Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36");
+        rootLayout.addView(wv, 0, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        final boolean[] done = {false};
+        final int[] tries = {0};
+        Runnable extract = new Runnable() {
+            @Override public void run() {
+                if (done[0]) return;
+                wv.evaluateJavascript("document.body ? document.body.innerText : ''", value -> {
+                    if (done[0]) return;
+                    String text = "";
+                    try { text = new JSONArray("[" + value + "]").optString(0); } catch (Exception ignored) {}
+                    Double price = parsePrice(text);
+                    if (price == null && tries[0] < 2) {
+                        tries[0]++;
+                        wv.postDelayed(this, 2000);
+                        return;
+                    }
+                    done[0] = true;
+                    finishPriceItem(item, price, wv);
+                });
             }
-            @Override
-            public void onReceivedError(WebView view, WebResourceRequest request, android.webkit.WebResourceError error) {
-                if (request.isForMainFrame()) finishPriceItem(current, null, false);
+        };
+        wv.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView view, String url) {
+                view.postDelayed(extract, 2000);
+            }
+            @Override public void onReceivedError(WebView view, WebResourceRequest request, android.webkit.WebResourceError error) {
+                if (request.isForMainFrame() && !done[0]) { done[0] = true; finishPriceItem(item, null, wv); }
             }
         });
-        priceWeb.postDelayed(() -> { if (priceBusy) extractPrice(priceWeb, current); }, 12000);
-        priceWeb.loadUrl(current.optString("url"));
+        wv.postDelayed(() -> { if (!done[0]) extract.run(); }, 10000);
+        wv.postDelayed(() -> { if (!done[0]) { done[0] = true; finishPriceItem(item, null, wv); } }, 16000);
+        wv.loadUrl(item.optString("url"));
     }
 
-    private int extractTries;
-    private void extractPrice(WebView view, JSONObject item) {
-        if (!priceBusy) return;
-        view.evaluateJavascript("document.body ? document.body.innerText : ''", value -> {
-            String text = "";
-            try { text = new JSONArray("[" + value + "]").optString(0); } catch (Exception ignored) {}
-            Double price = parsePrice(text);
-            if (price == null && extractTries < 3) {
-                extractTries++;
-                view.postDelayed(() -> extractPrice(view, item), 2000);
-                return;
-            }
-            extractTries = 0;
-            finishPriceItem(item, price, false);
-        });
-    }
-
-    private void finishPriceItem(JSONObject item, Double price, boolean market) {
-        if (!priceBusy) return;
-        priceBusy = false;
+    private void finishPriceItem(JSONObject item, Double price, WebView wv) {
         try {
             JSONObject res = new JSONObject();
             res.put("store", item.optString("store"));
@@ -164,8 +165,15 @@ public class MainActivity extends Activity {
             if (price != null) res.put("price", price);
             priceResults.put(res);
         } catch (Exception ignored) {}
-        priceIndex++;
-        nextPriceItem();
+        if (wv != null) { rootLayout.removeView(wv); wv.destroy(); }
+        priceRemaining--;
+        if (priceRemaining <= 0) finishAllPrices();
+    }
+
+    private void finishAllPrices() {
+        priceLoading.setVisibility(android.view.View.GONE);
+        String js = "window.onLivePrices && window.onLivePrices(" + JSONObject.quote(priceResults.toString()) + ")";
+        web.evaluateJavascript(js, null);
     }
 
     private Double parsePrice(String text) {

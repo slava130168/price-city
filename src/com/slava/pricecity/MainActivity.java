@@ -68,6 +68,10 @@ public class MainActivity extends Activity {
                             res.put("store", item.optString("store"));
                             res.put("url", item.optString("url"));
                             Double price = fetchLowestPrice(item.optString("url"));
+                            if (price == null && item.has("fallback")) {
+                                price = fetchLowestPrice(item.optString("fallback"));
+                                if (price != null) res.put("market", true);
+                            }
                             if (price != null) res.put("price", price);
                             out.put(res);
                         }
@@ -98,6 +102,7 @@ public class MainActivity extends Activity {
                     Pattern[] patterns = {
                         Pattern.compile("\u20AA\\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\\.[0-9]{1,2})?)"),
                         Pattern.compile("([0-9]{1,3}(?:,[0-9]{3})*(?:\\.[0-9]{1,2})?)\\s*\u20AA"),
+                        Pattern.compile("([0-9]{1,3}(?:,[0-9]{3})*(?:\\.[0-9]{1,2})?)\\s*(?:&#8362;|&shekel;)"),
                         Pattern.compile("\"price\"\\s*:\\s*\"?([0-9]+(?:\\.[0-9]{1,2})?)")
                     };
                     for (Pattern pat : patterns) {

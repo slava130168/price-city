@@ -58,82 +58,105 @@ public class MainActivity extends Activity {
 
             @JavascriptInterface
             public void fetchPrices(String jsonItems) {
-                new Thread(() -> {
-                    JSONArray out = new JSONArray();
-                    try {
-                        JSONArray items = new JSONArray(jsonItems);
-                        for (int i = 0; i < items.length(); i++) {
-                            JSONObject item = items.getJSONObject(i);
-                            JSONObject res = new JSONObject();
-                            res.put("store", item.optString("store"));
-                            res.put("url", item.optString("url"));
-                            Double price = fetchLowestPrice(item.optString("url"));
-                            if (price == null && item.has("fallback")) {
-                                price = fetchLowestPrice(item.optString("fallback"));
-                                if (price != null) res.put("market", true);
-                            }
-                            if (price != null) res.put("price", price);
-                            out.put(res);
-                        }
-                    } catch (Exception ignored) {}
-                    String js = "window.onLivePrices && window.onLivePrices(" + JSONObject.quote(out.toString()) + ")";
-                    runOnUiThread(() -> web.evaluateJavascript(js, null));
-                }).start();
-            }
-
-            private Double fetchLowestPrice(String urlStr) {
-                try {
-                    HttpURLConnection conn = (HttpURLConnection) new URL(urlStr).openConnection();
-                    conn.setConnectTimeout(8000);
-                    conn.setReadTimeout(8000);
-                    conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36");
-                    conn.setRequestProperty("Accept-Language", "he-IL,he;q=0.9");
-                    BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream(), "UTF-8"));
-                    StringBuilder sb = new StringBuilder();
-                    String line;
-                    int total = 0;
-                    while ((line = reader.readLine()) != null && total < 800000) {
-                        sb.append(line).append("\n");
-                        total += line.length();
-                    }
-                    reader.close();
-                    String html = sb.toString();
-                    List<Double> prices = new ArrayList<>();
-                    Pattern[] patterns = {
-                        Pattern.compile("\u20AA\\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\\.[0-9]{1,2})?)"),
-                        Pattern.compile("([0-9]{1,3}(?:,[0-9]{3})*(?:\\.[0-9]{1,2})?)\\s*\u20AA"),
-                        Pattern.compile("([0-9]{1,3}(?:,[0-9]{3})*(?:\\.[0-9]{1,2})?)\\s*(?:&#8362;|&shekel;)"),
-                        Pattern.compile("\"price\"\\s*:\\s*\"?([0-9]+(?:\\.[0-9]{1,2})?)")
-                    };
-                    for (Pattern pat : patterns) {
-                        Matcher m = pat.matcher(html);
-                        while (m.find()) {
-                            try {
-                                double v = Double.parseDouble(m.group(1).replace(",", ""));
-                                int from = Math.max(0, m.start() - 30);
-                                int to = Math.min(html.length(), m.end() + 30);
-                                String ctx = html.substring(from, to);
-                                if (ctx.contains("ל-100") || ctx.contains("ל-1 ") || ctx.contains("ליחידה")
-                                        || ctx.contains("לק\"ג") || ctx.contains("לליטר") || ctx.contains("per 100")) continue;
-                                if (v >= 2 && v <= 50000) prices.add(v);
-                            } catch (Exception ignored) {}
-                        }
-                        if (!prices.isEmpty()) break;
-                    }
-                    if (prices.isEmpty()) return null;
-                    Collections.sort(prices);
-                    double median = prices.get(prices.size() / 2);
-                    for (double v : prices) {
-                        if (v >= median * 0.3) return v;
-                    }
-                    return prices.get(0);
-                } catch (Exception e) {
-                    return null;
-                }
+                runOnUiThread(() -> startPriceQueue(jsonItems));
             }
         }, "Android");
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
+    }
+
+
+    private JSONArray priceQueue;
+    private JSONArray priceResults;
+    private int priceIndex;
+    private WebView priceWeb;
+    private boolean priceBusy;
+
+    private void startPriceQueue(String jsonItems) {
+        try {
+            priceQueue = new JSONArray(jsonItems);
+            priceResults = new JSONArray();
+            priceIndex = 0;
+            nextPriceItem();
+        } catch (Exception ignored) {}
+    }
+
+    private void nextPriceItem() {
+        if (priceQueue == null || priceIndex >= priceQueue.length()) {
+            String js = "window.onLivePrices && window.onLivePrices(" + JSONObject.quote(priceResults.toString()) + ")";
+            web.evaluateJavascript(js, null);
+            return;
+        }
+        JSONObject item = priceQueue.optJSONObject(priceIndex);
+        if (item == null) { priceIndex++; nextPriceItem(); return; }
+        priceBusy = true;
+        if (priceWeb == null) {
+            priceWeb = new WebView(this);
+            WebSettings ps = priceWeb.getSettings();
+            ps.setJavaScriptEnabled(true);
+            ps.setDomStorageEnabled(true);
+            ps.setUserAgentString("Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36");
+        }
+        final JSONObject current = item;
+        priceWeb.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                view.postDelayed(() -> extractPrice(view, current), 2500);
+            }
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, android.webkit.WebResourceError error) {
+                if (request.isForMainFrame()) finishPriceItem(current, null, false);
+            }
+        });
+        priceWeb.postDelayed(() -> { if (priceBusy) extractPrice(priceWeb, current); }, 12000);
+        priceWeb.loadUrl(current.optString("url"));
+    }
+
+    private void extractPrice(WebView view, JSONObject item) {
+        if (!priceBusy) return;
+        view.evaluateJavascript("document.body ? document.body.innerText : ''", value -> {
+            String text = "";
+            try { text = new JSONArray("[" + value + "]").optString(0); } catch (Exception ignored) {}
+            Double price = parsePrice(text);
+            finishPriceItem(item, price, false);
+        });
+    }
+
+    private void finishPriceItem(JSONObject item, Double price, boolean market) {
+        if (!priceBusy) return;
+        priceBusy = false;
+        try {
+            JSONObject res = new JSONObject();
+            res.put("store", item.optString("store"));
+            res.put("url", item.optString("url"));
+            if (price != null) res.put("price", price);
+            priceResults.put(res);
+        } catch (Exception ignored) {}
+        priceIndex++;
+        nextPriceItem();
+    }
+
+    private Double parsePrice(String text) {
+        if (text == null || text.isEmpty()) return null;
+        List<Double> prices = new ArrayList<>();
+        Pattern pat = Pattern.compile("([0-9]{1,3}(?:,[0-9]{3})*(?:\\.[0-9]{1,2})?)\\s*\\u20AA|\\u20AA\\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\\.[0-9]{1,2})?)");
+        for (String line : text.split("\\n")) {
+            if (line.contains("ל-100") || line.contains("ליחידה") || line.contains("לק\"ג")
+                    || line.contains("לליטר") || line.contains("משלוח") || line.contains("per 100")) continue;
+            Matcher m = pat.matcher(line);
+            while (m.find()) {
+                String g = m.group(1) != null ? m.group(1) : m.group(2);
+                try {
+                    double v = Double.parseDouble(g.replace(",", ""));
+                    if (v >= 5 && v <= 50000) prices.add(v);
+                } catch (Exception ignored) {}
+            }
+        }
+        if (prices.isEmpty()) return null;
+        Collections.sort(prices);
+        double median = prices.get(prices.size() / 2);
+        for (double v : prices) if (v >= median * 0.4) return v;
+        return prices.get(0);
     }
 
     @Override

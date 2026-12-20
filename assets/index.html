@@ -91,7 +91,7 @@ footer{text-align:center;color:#94a3b8;font-size:12px;padding:18px}
   <div id="list"></div>
 
 </main>
-<footer>מחיר בעיר • גרסה 2.3</footer>
+<footer>מחיר בעיר • גרסה 2.4</footer>
 
 <script>
 const CITIES=["כל הארץ","אשדוד","תל אביב","ירושלים","חיפה","באר שבע","ראשון לציון","פתח תקווה","נתניה","אילת"];
@@ -460,6 +460,34 @@ function clubsHtml(q){
     <div class="store">${desc}</div>
     <button class="club" data-url="${url(q)}" style="width:100%;margin-top:9px;background:#7c3aed;color:#fff;border:none;padding:10px;border-radius:12px;font-size:15px;font-weight:700">בדוק הנחה ב${name} ←</button></div>`).join("");
 }
+
+const STORE_CLUBS={
+ "שופרסל":[["ביחד בשבילך","שובר קנייה מוזל"],["הייטקזון","שובר EatZone/סופר"],["חבר","שובר מוזל"],["טוב פלוס","שובר מוזל"]],
+ "רמי לוי":[["ביחד בשבילך","שובר קנייה מוזל"],["אשמורת","שובר מוזל"],["שלך","שובר מוזל"]],
+ "סופר-פארם":[["הייטקזון","שובר פארם מוזל"],["ביחד בשבילך","שובר מוזל"],["פיס פלוס","הטבת פארם"],["מקס","הטבת כרטיס"]],
+ "Be":[["ביחד בשבילך","שובר מוזל"],["הייטקזון","שובר פארם"],["כאל","הטבת כרטיס"]],
+ "שילב":[["ביחד בשבילך","שובר מוזל"],["הייטקזון","הטבת תינוקות"],["חבר","שובר מוזל"]],
+ "KSP":[["הייטקזון","הטבת חשמל/מחשבים"],["חבר","הנחת מועדון"],["HOT Club","הנחת מהנדסים"]],
+ "אייבורי":[["הייטקזון","הטבת מחשבים"],["חבר","הנחת מועדון"]],
+ "באג":[["הייטקזון","הטבת גאדג'טים"],["פיס פלוס","הטבה"],["מקס","הטבת כרטיס"]],
+ "מחסני חשמל":[["ביחד בשבילך","שובר חשמל מוזל"],["חבר","הנחת מועדון"],["קרנות השוטרים","שובר מוזל"]],
+ "א.ל.מ":[["ביחד בשבילך","שובר חשמל"],["אשמורת","שובר מוזל"]],
+ "איקאה":[["ביחד בשבילך","שובר קנייה"],["חבר","שובר מוזל"]],
+ "מגה ספורט":[["הייטקזון","הטבת ספורט"],["ביחד בשבילך","שובר מוזל"],["חבר","הנחת מועדון"]],
+ "יוחננוף":[["ביחד בשבילך","שובר סופר"],["שלך","שובר מוזל"]],
+ "ויקטורי":[["ביחד בשבילך","שובר סופר"],["טוב פלוס","שובר מוזל"]],
+ "קרפור":[["ביחד בשבילך","שובר סופר"],["הייטקזון","שובר מוזל"]]
+};
+function storeClubsHtml(store,q){
+  const clubs=STORE_CLUBS[store]||[["הייטקזון","בדוק שובר מוזל"],["ביחד בשבילך","בדוק שובר מוזל"]];
+  return `<div style="margin-top:9px;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:12px;padding:9px 11px">
+    <div style="font-weight:800;color:#5b21b6;font-size:13px">🎟️ מועדונים והנחות ב${store}</div>`+
+    clubs.map(([club,benefit])=>{
+      const c=CLUBS.find(x=>x[0]===club);
+      const url=c?c[2](q):"#";
+      return `<button class="club" data-url="${url}" style="display:block;width:100%;text-align:right;background:none;border:none;color:#17203a;padding:6px 0;font-size:14px;font-weight:600">• ${club} — ${benefit} ←</button>`;
+    }).join("")+`</div>`;
+}
 let liveCache={}, livePending="";
 function liveCardsHtml(q){
   if(!q||q.length<2)return "";
@@ -472,26 +500,27 @@ function liveCardsHtml(q){
     return `<div class="card"><div class="top"><div><div class="name">${q}</div>
       <div class="store">${store}${city==="כל הארץ"?"":" • "+city}</div></div>
       <div class="price">${priceHtml}</div></div>
+      ${storeClubsHtml(store,q)}
       <button class="direct" data-store="${store}" data-name="${q}" style="width:100%;margin-top:9px;background:#16a34a;color:#fff;border:none;padding:10px;border-radius:12px;font-size:15px;font-weight:700">כניסה ישירה לאתר החנות ←</button></div>`;
-  }).join("")+clubsHtml(q);
+  }).join("");
 }
 function fetchLive(q){
   if(!q||q.length<2||livePending===q)return;
   const stores=relevantStores(q).filter(store=>liveCache[q+"|"+store]===undefined);
   if(!stores.length)return;
   livePending=q;
-  const items=stores.map(store=>({store,url:storeSearchUrl(store,q)}));
+  const items=stores.map(store=>({store,url:storeSearchUrl(store,q),fallback:"https://www.zap.co.il/search.aspx?keyword="+encodeURIComponent(q)}));
   if(window.Android&&Android.fetchPrices){Android.fetchPrices(JSON.stringify(items));}
   else{stores.forEach(store=>liveCache[q+"|"+store]=null);livePending="";}
 }
 window.onLivePrices=function(json){
   try{
     const arr=JSON.parse(json), q=livePending;
-    arr.forEach(r=>{liveCache[q+"|"+r.store]=r.price||null;});
+    arr.forEach(r=>{liveCache[q+"|"+r.store]=r.price?(r.market?"מחיר שוק מ-"+money(r.price):"מ-"+money(r.price)):null;});
     livePending="";
     document.querySelectorAll(".live-price").forEach(el=>{
       const v=liveCache[q+"|"+el.dataset.store];
-      el.textContent=v?("מ-"+money(v)):"לחץ לבדיקת מחיר";
+      el.textContent=v||"לחץ לבדיקת מחיר";
     });
   }catch(e){}
 };

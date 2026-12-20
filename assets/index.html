@@ -91,7 +91,7 @@ footer{text-align:center;color:#94a3b8;font-size:12px;padding:18px}
   <div id="list"></div>
 
 </main>
-<footer>מחיר בעיר • גרסה 2.8</footer>
+<footer>מחיר בעיר • גרסה 2.9</footer>
 
 <script>
 const CITIES=["כל הארץ","אשדוד","תל אביב","ירושלים","חיפה","באר שבע","ראשון לציון","פתח תקווה","נתניה","אילת"];
@@ -512,8 +512,14 @@ function liveCardsHtml(q){
       <button class="direct" data-store="${store}" data-name="${q}" style="width:100%;margin-top:9px;background:#16a34a;color:#fff;border:none;padding:10px;border-radius:12px;font-size:15px;font-weight:700">כניסה ישירה לאתר החנות ←</button></div>`;
   }).join("");
 }
+let liveTimer=null;
 function fetchLive(q){
-  if(!q||q.length<2||livePending===q)return;
+  if(!q||q.length<2)return;
+  clearTimeout(liveTimer);
+  liveTimer=setTimeout(()=>fetchLiveNow(q),900);
+}
+function fetchLiveNow(q){
+  if(livePending===q)return;
   const stores=relevantStores(q).filter(store=>liveCache[q+"|"+store]===undefined);
   if(!stores.length)return;
   livePending=q;
@@ -526,10 +532,7 @@ window.onLivePrices=function(json){
     const arr=JSON.parse(json), q=livePending;
     arr.forEach(r=>{liveCache[q+"|"+r.store]=r.price?(r.market?"מחיר שוק מ-"+money(r.price):"מ-"+money(r.price)):null;});
     livePending="";
-    document.querySelectorAll(".live-price").forEach(el=>{
-      const v=liveCache[q+"|"+el.dataset.store];
-      el.textContent=v||"לחץ לבדיקת מחיר";
-    });
+    render();
   }catch(e){}
 };
 function render(){
@@ -570,12 +573,8 @@ function render(){
   DEALS.forEach(d=>{if(best[d.name]===undefined||d.price<best[d.name])best[d.name]=d.price;});
   $("title").textContent=`מבצעים ${city==="כל הארץ"?"בכל הארץ":"ב"+city} (${rows.length})`;
   if(!rows.length&&q){
-    const stores=relevantStores(q);
     $("title").textContent=`"${q}" בכל החנויות ${city==="כל הארץ"?"בארץ":"באזור "+city}`;
-    $("list").innerHTML=liveCardsHtml(q)+stores.map(store=>`<div class="card"><div class="name">${q}</div>
-      <div class="store">${store}${city==="כל הארץ"?"":" • "+city}</div>
-      <div class="meta">בדוק מחיר חי וזמינות ישירות באתר החנות</div>
-      <button class="direct" data-store="${store}" data-name="${q}" style="width:100%;margin-top:9px;background:#16a34a;color:#fff;border:none;padding:10px;border-radius:12px;font-size:15px;font-weight:700">כניסה ישירה לאתר החנות ←</button></div>`).join("");
+    $("list").innerHTML=liveCardsHtml(q);
     document.querySelectorAll(".direct").forEach(b=>b.onclick=()=>directToDeal(b.dataset.store,b.dataset.name));
     document.querySelectorAll(".club").forEach(b=>b.onclick=()=>{location.href=b.dataset.url;});
     fetchLive(q);

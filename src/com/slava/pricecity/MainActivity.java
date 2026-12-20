@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -61,7 +63,17 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> startPriceQueue(jsonItems));
             }
         }, "Android");
-        setContentView(web);
+        FrameLayout root = new FrameLayout(this);
+        root.addView(web, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        priceWeb = new WebView(this);
+        WebSettings ps0 = priceWeb.getSettings();
+        ps0.setJavaScriptEnabled(true);
+        ps0.setDomStorageEnabled(true);
+        ps0.setUserAgentString("Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36");
+        priceWeb.setAlpha(0f);
+        root.addView(priceWeb, new FrameLayout.LayoutParams(2, 2));
+        setContentView(root);
         web.loadUrl("file:///android_asset/index.html");
     }
 
@@ -90,13 +102,6 @@ public class MainActivity extends Activity {
         JSONObject item = priceQueue.optJSONObject(priceIndex);
         if (item == null) { priceIndex++; nextPriceItem(); return; }
         priceBusy = true;
-        if (priceWeb == null) {
-            priceWeb = new WebView(this);
-            WebSettings ps = priceWeb.getSettings();
-            ps.setJavaScriptEnabled(true);
-            ps.setDomStorageEnabled(true);
-            ps.setUserAgentString("Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36");
-        }
         final JSONObject current = item;
         priceWeb.setWebViewClient(new WebViewClient() {
             @Override
@@ -112,12 +117,19 @@ public class MainActivity extends Activity {
         priceWeb.loadUrl(current.optString("url"));
     }
 
+    private int extractTries;
     private void extractPrice(WebView view, JSONObject item) {
         if (!priceBusy) return;
         view.evaluateJavascript("document.body ? document.body.innerText : ''", value -> {
             String text = "";
             try { text = new JSONArray("[" + value + "]").optString(0); } catch (Exception ignored) {}
             Double price = parsePrice(text);
+            if (price == null && extractTries < 3) {
+                extractTries++;
+                view.postDelayed(() -> extractPrice(view, item), 2000);
+                return;
+            }
+            extractTries = 0;
             finishPriceItem(item, price, false);
         });
     }

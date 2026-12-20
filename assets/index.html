@@ -91,7 +91,7 @@ footer{text-align:center;color:#94a3b8;font-size:12px;padding:18px}
   <div id="list"></div>
 
 </main>
-<footer>מחיר בעיר • גרסה 3.3</footer>
+<footer>מחיר בעיר • גרסה 3.4</footer>
 
 <script>
 const CITIES=["כל הארץ","אשדוד","תל אביב","ירושלים","חיפה","באר שבע","ראשון לציון","פתח תקווה","נתניה","אילת"];
@@ -511,7 +511,7 @@ function liveCardsHtml(q){
   if(!q||q.length<2)return "";
   const stores=relevantStores(q);
   return `<h2>מחירים מהחנויות</h2>
-  <button id="loadPrices" data-q="${q}" style="width:100%;margin-bottom:10px;background:#f59e0b;color:#fff;border:none;padding:13px;border-radius:14px;font-size:16px;font-weight:800">💰 טען מחירים מהחנויות</button>`+stores.map(store=>{
+`+stores.map(store=>{
     const key=q+"|"+store, cached=liveCache[key];
     const priceHtml=cached===undefined?'<span class="live-price" data-store="'+store+'">טוען מחיר…</span>'
       :cached?'<span class="live-price" data-store="'+store+'">מ-'+money(cached)+'</span>'
@@ -524,7 +524,11 @@ function liveCardsHtml(q){
   }).join("");
 }
 let liveTimer=null;
-function fetchLive(q){ /* prices load only on button press */ }
+function fetchLive(q){
+  if(!q||q.length<2)return;
+  clearTimeout(liveTimer);
+  liveTimer=setTimeout(()=>fetchLiveNow(q),900);
+}
 function fetchLiveNow(q){
   if(livePending===q)return;
   const stores=relevantStores(q).filter(store=>liveCache[q+"|"+store]===undefined);

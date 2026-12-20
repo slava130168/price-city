@@ -8,6 +8,8 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.JavascriptInterface;
+import org.json.JSONArray;
 
 public class MainActivity extends Activity {
     private WebView web;
@@ -31,6 +33,19 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+        web.addJavascriptInterface(new Object() {
+            @JavascriptInterface
+            public void openAll(String jsonUrls) {
+                try {
+                    JSONArray arr = new JSONArray(jsonUrls);
+                    for (int i = 0; i < arr.length(); i++) {
+                        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(arr.getString(i)));
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        try { startActivity(intent); } catch (Exception ignored) {}
+                    }
+                } catch (Exception ignored) {}
+            }
+        }, "Android");
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
     }

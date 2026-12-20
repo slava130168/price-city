@@ -140,9 +140,10 @@ public class MainActivity extends Activity {
                         text = sb.toString();
                     } catch (Exception ignored) {}
                     Double price = parsePrice(text);
-                    if (price == null && tries[0] < 2) {
+                    if (price == null && tries[0] < 4) {
                         tries[0]++;
-                        wv.postDelayed(this, 2000);
+                        wv.evaluateJavascript("window.scrollTo(0,800)", null);
+                        wv.postDelayed(this, 3000);
                         return;
                     }
                     done[0] = true;
@@ -159,7 +160,7 @@ public class MainActivity extends Activity {
             }
         });
         wv.postDelayed(() -> { if (!done[0]) extract.run(); }, 10000);
-        wv.postDelayed(() -> { if (!done[0]) { done[0] = true; finishPriceItem(item, null, wv); } }, 16000);
+        wv.postDelayed(() -> { if (!done[0]) { done[0] = true; finishPriceItem(item, null, wv); } }, 25000);
         wv.loadUrl(item.optString("url"));
     }
 

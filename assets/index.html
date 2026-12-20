@@ -7,40 +7,41 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#f4f6fb;color:#17203a}
-header{background:linear-gradient(135deg,#14532d,#16a34a);color:#fff;padding:22px 18px 18px;border-radius:0 0 24px 24px}
-header h1{margin:0;font-size:30px}
-header p{margin:6px 0 0;opacity:.92;font-size:15px}
-main{padding:16px;max-width:760px;margin:auto}
+header{background:linear-gradient(135deg,#14532d,#16a34a);color:#fff;padding:14px 16px 12px;border-radius:0 0 20px 20px}
+header h1{margin:0;font-size:24px}
+header p{margin:4px 0 0;opacity:.92;font-size:13px}
+main{padding:12px;max-width:760px;margin:auto}
 .search{display:flex;gap:8px;position:relative}
-#suggest{position:absolute;top:60px;right:0;left:96px;background:#fff;border:2px solid #dbe3f0;border-radius:16px;box-shadow:0 12px 30px rgba(23,32,58,.16);z-index:20;overflow:hidden;display:none}
-#suggest div{padding:13px 16px;font-size:16px;cursor:pointer;border-bottom:1px solid #eef2f7}
+#suggest{position:absolute;top:52px;right:0;left:96px;background:#fff;border:2px solid #dbe3f0;border-radius:16px;box-shadow:0 12px 30px rgba(23,32,58,.16);z-index:20;overflow:hidden;display:none}
+#suggest div{padding:11px 14px;font-size:15px;cursor:pointer;border-bottom:1px solid #eef2f7}
 #suggest div:last-child{border-bottom:0}
 #suggest div:active{background:#f0fdf4}
 #suggest small{color:#94a3b8}
-.reset{background:#fff;color:#33415e;border:2px solid #dbe3f0;width:100%;padding:12px;margin-top:4px}
-input[type=search]{flex:1;padding:14px 16px;border:2px solid #dbe3f0;border-radius:16px;font-size:17px;background:#fff}
-button{border:0;border-radius:16px;padding:0 18px;background:#16a34a;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
-h2{font-size:18px;margin:22px 0 10px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
-.chip{white-space:nowrap;background:#fff;border:2px solid #dbe3f0;color:#33415e;padding:9px 14px;border-radius:999px;font-size:15px;font-weight:600}
+.reset{background:#fff;color:#33415e;border:2px solid #dbe3f0;width:100%;padding:10px;margin-top:4px;font-size:14px}
+input[type=search]{flex:1;min-width:0;padding:12px 14px;border:2px solid #dbe3f0;border-radius:14px;font-size:15px;background:#fff}
+button{border:0;border-radius:14px;padding:0 16px;background:#16a34a;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+h2{font-size:16px;margin:16px 0 8px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.chip{white-space:nowrap;background:#fff;border:2px solid #dbe3f0;color:#33415e;padding:7px 11px;border-radius:999px;font-size:14px;font-weight:600}
 .chip.on{background:#17203a;color:#fff;border-color:#17203a}
-select{width:100%;padding:13px;border:2px solid #dbe3f0;border-radius:14px;background:#fff;font-size:16px}
-.card{background:#fff;border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 4px 18px rgba(23,32,58,.07);position:relative}
+select{width:100%;padding:11px;border:2px solid #dbe3f0;border-radius:12px;background:#fff;font-size:15px}
+.card{background:#fff;border-radius:16px;padding:13px;margin:10px 0;box-shadow:0 4px 18px rgba(23,32,58,.07);position:relative}
 .top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
-.name{font-size:18px;font-weight:800;line-height:1.3}
-.store{color:#5b6b8c;margin-top:5px;font-size:14px;line-height:1.5}
-.price{font-size:26px;font-weight:900;color:#15803d;white-space:nowrap}
-.old{text-decoration:line-through;color:#94a3b8;font-size:15px;text-align:left}
-.badge{display:inline-block;background:#dcfce7;color:#166534;font-weight:800;border-radius:999px;padding:4px 10px;font-size:13px;margin-top:8px}
+.name{font-size:16px;font-weight:800;line-height:1.3}
+.store{color:#5b6b8c;margin-top:4px;font-size:13px;line-height:1.5}
+.price{font-size:22px;font-weight:900;color:#15803d;white-space:nowrap}
+.old{text-decoration:line-through;color:#94a3b8;font-size:14px;text-align:left}
+.badge{display:inline-block;background:#dcfce7;color:#166534;font-weight:800;border-radius:999px;padding:3px 9px;font-size:12px;margin-top:7px}
 .badge.best{background:#f59e0b;color:#fff}
-.fav{position:absolute;left:12px;bottom:12px;background:#f1f5f9;color:#64748b;width:42px;height:42px;border-radius:50%;font-size:20px;padding:0}
+.fav{position:absolute;left:10px;bottom:10px;background:#f1f5f9;color:#64748b;width:36px;height:36px;border-radius:50%;font-size:18px;padding:0}
 .fav.on{color:#e11d48;background:#ffe4e6}
-.meta{margin-top:10px;color:#475569;font-size:14px}
+.meta{margin-top:8px;color:#475569;font-size:13px}
 .sites{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .site{background:#fff;border:2px solid #dbe3f0;color:#17203a;padding:15px;border-radius:16px;font-size:16px}
-.note{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:16px;padding:13px 15px;font-size:14px;line-height:1.55}
+.note{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.5}
 .empty{text-align:center;color:#64748b;padding:36px 10px;font-size:16px}
-footer{text-align:center;color:#94a3b8;font-size:13px;padding:24px}
+footer{text-align:center;color:#94a3b8;font-size:12px;padding:18px}
+@media (max-width:480px){main{padding:10px}header h1{font-size:22px}.price{font-size:20px}.name{font-size:15px}}
 </style>
 </head>
 <body>
@@ -54,7 +55,7 @@ footer{text-align:center;color:#94a3b8;font-size:13px;padding:24px}
     <button id="go">חפש</button>
     <div id="suggest"></div>
   </div>
-  <button id="allSites" style="width:100%;margin-top:12px;background:#16a34a;color:#fff;border:none;padding:16px;border-radius:16px;font-size:18px;font-weight:700">🔍 חפש בכל האתרים</button>
+  <button id="allSites" style="width:100%;margin-top:10px;background:#16a34a;color:#fff;border:none;padding:13px;border-radius:14px;font-size:16px;font-weight:700">🔍 חפש בכל האתרים</button>
   <div class="note" style="margin-top:10px">לחיצה אחת מחפשת את המוצר בכל הרשתות והחנויות בישראל ומציגה את המחיר החי מהזול ליקר. המחירים בכרטיסים למטה הם מחירי הדגמה.</div>
 
   <h2>עיר</h2>
@@ -83,7 +84,7 @@ footer{text-align:center;color:#94a3b8;font-size:13px;padding:24px}
   <div id="list"></div>
 
 </main>
-<footer>מחיר בעיר • גרסה 1.6</footer>
+<footer>מחיר בעיר • גרסה 1.7</footer>
 
 <script>
 const CITIES=["כל הארץ","אשדוד","תל אביב","ירושלים","חיפה","באר שבע","ראשון לציון","פתח תקווה","נתניה","אילת"];
@@ -342,7 +343,7 @@ function render(){
       ${d.price===best[d.name]?'<span class="badge best">🏆 הכי זול בארץ</span>':""}
       <div class="meta">📍 ${d.km} ק"מ ממך &nbsp;•&nbsp; ⏰ בתוקף עד ${d.until}</div>
       <button class="fav ${fav?'on':''}" data-id="${id}">${fav?"♥":"♡"}</button>
-      <button class="direct" data-name="${d.name}" style="width:100%;margin-top:10px;background:#16a34a;color:#fff;border:none;padding:12px;border-radius:12px;font-size:16px;font-weight:700">כניסה ישירה למחיר החי ←</button></div>`;
+      <button class="direct" data-name="${d.name}" style="width:100%;margin-top:9px;background:#16a34a;color:#fff;border:none;padding:10px;border-radius:12px;font-size:15px;font-weight:700">כניסה ישירה למחיר החי ←</button></div>`;
   }).join(""):'<div class="empty">לא נמצאו מבצעים. נסו עיר או חיפוש אחר.</div>';
   document.querySelectorAll(".fav").forEach(b=>b.onclick=()=>{
     const id=b.dataset.id;

@@ -91,7 +91,7 @@ footer{text-align:center;color:#94a3b8;font-size:12px;padding:18px}
   <div id="list"></div>
 
 </main>
-<footer>מחיר בעיר • גרסה 2.6</footer>
+<footer>מחיר בעיר • גרסה 2.7</footer>
 
 <script>
 const CITIES=["כל הארץ","אשדוד","תל אביב","ירושלים","חיפה","באר שבע","ראשון לציון","פתח תקווה","נתניה","אילת"];
@@ -491,8 +491,8 @@ function storeClubsHtml(store,q){
     <div style="font-weight:800;color:#5b21b6;font-size:13px">🎟️ מועדונים והנחות ב${store}</div>`+
     clubs.map(([club,benefit])=>{
       const c=CLUBS.find(x=>x[0]===club);
-      const url=c?c[2](q):"#";
-      return `<button class="club" data-url="${url}" style="display:block;width:100%;text-align:right;background:none;border:none;color:#17203a;padding:6px 0;font-size:14px;font-weight:600">• ${club} — ${benefit} ←</button>`;
+      const url=c?c[2](q+" "+store):"#";
+      return `<button class="club" data-url="${url}" style="display:block;width:100%;text-align:right;background:none;border:none;color:#17203a;padding:6px 0;font-size:14px;font-weight:600">• ${club} — ${benefit} על ${q} ב${store} ←</button>`;
     }).join("")+`</div>`;
 }
 let liveCache={}, livePending="";

@@ -91,17 +91,23 @@ footer{text-align:center;color:#94a3b8;font-size:12px;padding:18px}
   <div id="list"></div>
 
 </main>
-<footer>מחיר בעיר • גרסה 1.9</footer>
+<footer>מחיר בעיר • גרסה 2.0</footer>
 
 <script>
 const CITIES=["כל הארץ","אשדוד","תל אביב","ירושלים","חיפה","באר שבע","ראשון לציון","פתח תקווה","נתניה","אילת"];
-const CATS=["הכל","מחשבים","חשמל","סופר","בית","ספורט"];
+const CATS=["הכל","מחשבים","חשמל","סופר","בית","ספורט","תינוקות","בריאות וטיפוח","אופנה","צעצועים","רכב","חיות מחמד"];
 const SUBS={
  "מחשבים":["הכל","מסכים","אחסון","אודיו","מחשבים ניידים"],
  "חשמל":["הכל","מקררים","קפה","מיזוג","טלוויזיות"],
  "סופר":["הכל","קפה ותה","שמנים ורטבים","מזווה"],
  "בית":["הכל","ריהוט","שינה","ניקיון"],
- "ספורט":["הכל","נעליים","אופניים","כושר"]
+ "ספורט":["הכל","נעליים","אופניים","כושר"],
+ "תינוקות":["הכל",'תמ"ל',"חיתולים","עגלות","בקבוקים"],
+ "בריאות וטיפוח":["הכל","ויטמינים","טיפוח עור","שיער","היגיינה"],
+ "אופנה":["הכל","בגדים","תיקים","שעונים","משקפיים"],
+ "צעצועים":["הכל","משחקים","לגו","בובות"],
+ "רכב":["הכל","צמיגים","מצברים","אביזרים"],
+ "חיות מחמד":["הכל","מזון לכלב","מזון לחתול","אביזרים"]
 };
 const SUB_OF=[
  [/מסך/,"מסכים"],[/NVMe|כונן/,"אחסון"],[/אוזניות/,"אודיו"],[/מחשב נייד/,"מחשבים ניידים"],
@@ -129,6 +135,17 @@ const DESC={
  "שינה":"מזרן מיטה כרית שמיכה שינה בית",
  "ניקיון":"שואב רובוטי אלחוטי מכונת כביסה מייבש בית ניקוי",
  "כושר":"משקולות הליכון יוגה אימון ספורט בית",
+ 'תמ"ל':[["חברה","brand",["Nutrilon","Similac","Materna","Aptamil","NAN","טיטולים"]],["שלב","size",["1","2","3","4"]],["משקל","panel",["400 גרם","800 גרם","1 ק\"ג"]]],
+ "חיתולים":[["חברה","brand",["Pampers","Huggies","טיטולים","בייביסיטר"]],["מידה","size",["1","2","3","4","5","6"]]],
+ "עגלות":[["חברה","brand",["Bugaboo","Cybex","Joie","Chicco","Graco"]],["סוג","panel",["טיולון","עגלה מלאה","סלקל"]]],
+ "ויטמינים":[["חברה","brand",["Solgar","Nature Made","אלספה","Supherb"]]],
+ "טיפוח עור":[["חברה","brand",["La Roche-Posay","CeraVe","Vichy","Nivea","L'Oreal"]]],
+ "בגדים":[["חברה","brand",["Zara","H&M","Castro","Fox","Nike","Adidas"]],["מידה","size",["S","M","L","XL"]]],
+ "שעונים":[["חברה","brand",["Casio","Seiko","Fossil","Garmin","Apple"]]],
+ "לגו":[["חברה","brand",["LEGO"]]],
+ "צמיגים":[["חברה","brand",["Michelin","Continental","Pirelli","Goodyear"]]],
+ "מזון לכלב":[["חברה","brand",["Royal Canin","Purina","Pedigree","Acana"]]],
+ "מזון לחתול":[["חברה","brand",["Royal Canin","Whiskas","Purina","Acana"]]],
  "מזווה":"אורז פסטה קמח שימורים דגני בוקר סופר מזון"
 };
 const ATTRS={
@@ -148,6 +165,17 @@ const ATTRS={
  "כושר":[["סוג","panel",["משקולות","הליכון","מזרן יוגה","אופני כושר"]],["משקל","size",["5","10","20","30"]],["חברה","brand",["York","ProForm","Adidas","Nike"]]],
  "קפה ותה":[["סוג","panel",["קפה טחון","פולי קפה","קפסולות","תה"]],["משקל","size",["250","500","1000"]],["חברה","brand",["עלית","נספרסו","לנדוור","ויסוצקי"]]],
  "שמנים ורטבים":[["סוג","panel",["שמן זית","שמן קנולה","חומץ","רוטב"]],["נפח (מ״ל)","size",["500","750","1000"]],["חברה","brand",["יד מרדכי","זיתא","אסם","היינץ"]]],
+ 'תמ"ל':[["חברה","brand",["Nutrilon","Similac","Materna","Aptamil","NAN","טיטולים"]],["שלב","size",["1","2","3","4"]],["משקל","panel",["400 גרם","800 גרם","1 ק\"ג"]]],
+ "חיתולים":[["חברה","brand",["Pampers","Huggies","טיטולים","בייביסיטר"]],["מידה","size",["1","2","3","4","5","6"]]],
+ "עגלות":[["חברה","brand",["Bugaboo","Cybex","Joie","Chicco","Graco"]],["סוג","panel",["טיולון","עגלה מלאה","סלקל"]]],
+ "ויטמינים":[["חברה","brand",["Solgar","Nature Made","אלספה","Supherb"]]],
+ "טיפוח עור":[["חברה","brand",["La Roche-Posay","CeraVe","Vichy","Nivea","L'Oreal"]]],
+ "בגדים":[["חברה","brand",["Zara","H&M","Castro","Fox","Nike","Adidas"]],["מידה","size",["S","M","L","XL"]]],
+ "שעונים":[["חברה","brand",["Casio","Seiko","Fossil","Garmin","Apple"]]],
+ "לגו":[["חברה","brand",["LEGO"]]],
+ "צמיגים":[["חברה","brand",["Michelin","Continental","Pirelli","Goodyear"]]],
+ "מזון לכלב":[["חברה","brand",["Royal Canin","Purina","Pedigree","Acana"]]],
+ "מזון לחתול":[["חברה","brand",["Royal Canin","Whiskas","Purina","Acana"]]],
  "מזווה":[["סוג","panel",["אורז","פסטה","קמח","שימורים","דגני בוקר"]],["חברה","brand",["אסם","סוגת","תלמה","שטראוס"]]]
 };
 const EXTRA=[
@@ -195,6 +223,22 @@ function norm(s){return (s||"").toLowerCase().replace(/["'׳״]/g,"").trim();}
 function subOf(d){if(d.sub)return d.sub;for(const[r,s]of SUB_OF)if(r.test(d.name))return s;return "אחר";}
 function hay(d){return norm([d.name,d.store,d.city,d.cat,subOf(d),DESC[subOf(d)]||"",Object.values(attrsOf(d)).join(" "),"אינץ"].join(" "));}
 const KEYWORD_SUB=[
+ [/nutrilon|similac|materna|aptamil|תמ"ל|תחליף חלב|פורמולה/i,"תינוקות",'תמ"ל'],
+ [/חיתול|pampers|huggies|טיטולים/i,"תינוקות","חיתולים"],
+ [/עגלה|טיולון|סלקל|bugaboo|cybex/i,"תינוקות","עגלות"],
+ [/בקבוק|מוצץ|תינוק/,"תינוקות","בקבוקים"],
+ [/ויטמין|solgar|תוסף/i,"בריאות וטיפוח","ויטמינים"],
+ [/קרם|סרום|טיפוח|cerave|vichy/i,"בריאות וטיפוח","טיפוח עור"],
+ [/שמפו|שיער/,"בריאות וטיפוח","שיער"],
+ [/חולצה|מכנס|שמלה|בגד|ג'ינס/,"אופנה","בגדים"],
+ [/שעון|casio|garmin/i,"אופנה","שעונים"],
+ [/תיק|ארנק/,"אופנה","תיקים"],
+ [/לגו|lego/i,"צעצועים","לגו"],
+ [/צעצוע|משחק|בובה/,"צעצועים","משחקים"],
+ [/צמיג|michelin/i,"רכב","צמיגים"],
+ [/מצבר/,"רכב","מצברים"],
+ [/מזון לכלב|אוכל לכלב/,"חיות מחמד","מזון לכלב"],
+ [/מזון לחתול|אוכל לחתול/,"חיות מחמד","מזון לחתול"],
  [/טלוויז|טלויז/,"חשמל","טלוויזיות"],[/מסך|מוניטור/,"מחשבים","מסכים"],
  [/מקרר/,"חשמל","מקררים"],[/מזגן|מיזוג/,"חשמל","מיזוג"],
  [/אוזניות|רמקול/,"מחשבים","אודיו"],[/כונן|דיסק|ssd|nvme/i,"מחשבים","אחסון"],
@@ -303,6 +347,18 @@ DEALS.push(
  {name:'טלוויזיה Xiaomi 55" QLED 4K',cat:"חשמל",sub:"טלוויזיות",city:"אשדוד",store:"באג ביג אשדוד",price:1690,old:2190,km:2.1,until:"31.12",attrs:{size:"55",brand:"Xiaomi",panel:"QLED",res:"4K"}},
  {name:"שואב רובוטי Dreame",cat:"בית",sub:"ניקיון",city:"אשדוד",store:"מחסני חשמל אשדוד",price:1290,old:1690,km:4.2,until:"31.12",attrs:{panel:"שואב רובוטי",brand:"Dreame"}},
  {name:"מזגן Daikin 1.5 כ\"ס אינוורטר",cat:"חשמל",sub:"מיזוג",city:"תל אביב",store:"אלקטרה תל אביב",price:3590,old:4390,km:37,until:"31.12",attrs:{size:"1.5",brand:"Daikin",panel:"אינוורטר"}},
+ {name:"Nutrilon שלב 1 800 גרם",cat:"תינוקות",sub:'תמ"ל',city:"אשדוד",store:"סופר-פארם אשדוד",price:89.9,old:109.9,km:2.2,until:"31.12",attrs:{brand:"Nutrilon",size:"1",panel:"800 גרם"}},
+ {name:"Nutrilon שלב 2 800 גרם",cat:"תינוקות",sub:'תמ"ל',city:"אשדוד",store:"שופרסל אשדוד",price:84.9,old:104.9,km:3.1,until:"30.12",attrs:{brand:"Nutrilon",size:"2",panel:"800 גרם"}},
+ {name:"Nutrilon שלב 3 800 גרם",cat:"תינוקות",sub:'תמ"ל',city:"ראשון לציון",store:"רמי לוי ראשון",price:79.9,old:99.9,km:25,until:"31.12",attrs:{brand:"Nutrilon",size:"3",panel:"800 גרם"}},
+ {name:"Similac שלב 1 900 גרם",cat:"תינוקות",sub:'תמ"ל',city:"אשדוד",store:"Be אשדוד",price:94.9,old:114.9,km:2.8,until:"31.12",attrs:{brand:"Similac",size:"1",panel:"800 גרם"}},
+ {name:"חיתולי Pampers מידה 4",cat:"תינוקות",sub:"חיתולים",city:"אשדוד",store:"שופרסל אשדוד",price:49.9,old:69.9,km:3.1,until:"28.12",attrs:{brand:"Pampers",size:"4"}},
+ {name:"חיתולי Huggies מידה 3",cat:"תינוקות",sub:"חיתולים",city:"אשדוד",store:"סופר-פארם אשדוד",price:44.9,old:59.9,km:2.2,until:"28.12",attrs:{brand:"Huggies",size:"3"}},
+ {name:"עגלת Bugaboo Fox",cat:"תינוקות",sub:"עגלות",city:"תל אביב",store:"שילב תל אביב",price:3490,old:4290,km:37,until:"31.12",attrs:{brand:"Bugaboo",panel:"עגלה מלאה"}},
+ {name:"ויטמין D Solgar",cat:"בריאות וטיפוח",sub:"ויטמינים",city:"אשדוד",store:"סופר-פארם אשדוד",price:59.9,old:79.9,km:2.2,until:"31.12",attrs:{brand:"Solgar"}},
+ {name:"קרם פנים CeraVe",cat:"בריאות וטיפוח",sub:"טיפוח עור",city:"אשדוד",store:"Be אשדוד",price:69.9,old:89.9,km:2.8,until:"30.12",attrs:{brand:"CeraVe"}},
+ {name:"שעון Casio G-Shock",cat:"אופנה",sub:"שעונים",city:"אשדוד",store:"באג ביג אשדוד",price:399,old:549,km:2.1,until:"31.12",attrs:{brand:"Casio"}},
+ {name:"לגו LEGO City",cat:"צעצועים",sub:"לגו",city:"אשדוד",store:"טויס אר אס אשדוד",price:149,old:199,km:3.5,until:"31.12",attrs:{brand:"LEGO"}},
+ {name:"מזון לכלב Royal Canin 12 ק\"ג",cat:"חיות מחמד",sub:"מזון לכלב",city:"אשדוד",store:"פט פוינט אשדוד",price:329,old:399,km:4.0,until:"31.12",attrs:{brand:"Royal Canin"}},
  {name:"אוזניות Apple AirPods",cat:"מחשבים",sub:"אודיו",city:"אשדוד",store:"באג ביג אשדוד",price:649,old:849,km:2.1,until:"31.12",attrs:{brand:"Apple",panel:"אוזניות כפתור"}}
 );
 const STORE_SEARCH=[
@@ -326,6 +382,15 @@ const STORE_SEARCH=[
  ["סימונס",q=>"https://www.simmons.co.il/?s="+encodeURIComponent(q)],
  ["ד״ר גב",q=>"https://www.dr-gav.co.il/?s="+encodeURIComponent(q)],
  ["אלקטרה",q=>"https://www.electra.co.il/search?q="+encodeURIComponent(q)],
+ ["סופר-פארם",q=>"https://shop.super-pharm.co.il/search?q="+encodeURIComponent(q)],
+ ["Be",q=>"https://www.bepharm.co.il/search?q="+encodeURIComponent(q)],
+ ["שילב",q=>"https://www.shilav.co.il/catalogsearch/result/?q="+encodeURIComponent(q)],
+ ["קרפור",q=>"https://www.carrefour.co.il/search?q="+encodeURIComponent(q)],
+ ["חצי חינם",q=>"https://www.hazi-hinam.co.il/search?q="+encodeURIComponent(q)],
+ ["טיב טעם",q=>"https://www.tivtaam.co.il/search?q="+encodeURIComponent(q)],
+ ["אושר עד",q=>"https://www.osherad.co.il/search?q="+encodeURIComponent(q)],
+ ["טויס אר אס",q=>"https://www.toysrus.co.il/search?q="+encodeURIComponent(q)],
+ ["פט פוינט",q=>"https://www.petpoint.co.il/search?q="+encodeURIComponent(q)],
  ["תדיראן",q=>"https://www.tadiran-group.co.il/search?q="+encodeURIComponent(q)]
 ];
 function storeSearchUrl(store,query){
@@ -337,10 +402,26 @@ function openUrls(urls){
   if(window.Android&&Android.openAll){Android.openAll(JSON.stringify(urls));}
   else location.href=urls[0];
 }
+const STORE_GROUPS={
+ "תינוקות":["סופר-פארם","Be","שופרסל","רמי לוי","שילב"],
+ "סופר":["שופרסל","רמי לוי","יוחננוף","ויקטורי","קרפור"],
+ "בריאות וטיפוח":["סופר-פארם","Be","שופרסל"],
+ "חיות מחמד":["פט פוינט","שופרסל","רמי לוי"],
+ "צעצועים":["טויס אר אס","שילב","באג"],
+ "אופנה":["באג","מגה ספורט","איקאה"],
+ "ספורט":["מגה ספורט","מצמן","באג"],
+ "בית":["איקאה","מחסני חשמל","א.ל.מ"],
+ "רכב":["אוטו דיפו","KSP","באג"]
+};
+function relevantStores(query){
+  const q=(query||"").toLowerCase();
+  for(const[r,c]of KEYWORD_SUB)if(r.test(q)&&STORE_GROUPS[c])return STORE_GROUPS[c];
+  if(cat!=="הכל"&&STORE_GROUPS[cat])return STORE_GROUPS[cat];
+  return ["KSP","אייבורי","באג","מחסני חשמל","א.ל.מ"];
+}
 function searchAllSites(query){
   const q=(query||"").trim()||"מבצעים";
-  const mainStores=["KSP","אייבורי","באג","מחסני חשמל","א.ל.מ"];
-  openUrls(mainStores.map(name=>storeSearchUrl(name,q)));
+  openUrls(relevantStores(q).map(name=>storeSearchUrl(name,q)));
 }
 function directToDeal(store,name){
   location.href=storeSearchUrl(store,name);
@@ -390,6 +471,16 @@ function render(){
   const best={};
   DEALS.forEach(d=>{if(best[d.name]===undefined||d.price<best[d.name])best[d.name]=d.price;});
   $("title").textContent=`מבצעים ${city==="כל הארץ"?"בכל הארץ":"ב"+city} (${rows.length})`;
+  if(!rows.length&&q){
+    const stores=relevantStores(q);
+    $("title").textContent=`"${q}" בכל החנויות ${city==="כל הארץ"?"בארץ":"באזור "+city}`;
+    $("list").innerHTML=stores.map(store=>`<div class="card"><div class="name">${q}</div>
+      <div class="store">${store}${city==="כל הארץ"?"":" • "+city}</div>
+      <div class="meta">בדוק מחיר חי וזמינות ישירות באתר החנות</div>
+      <button class="direct" data-store="${store}" data-name="${q}" style="width:100%;margin-top:9px;background:#16a34a;color:#fff;border:none;padding:10px;border-radius:12px;font-size:15px;font-weight:700">כניסה ישירה לאתר החנות ←</button></div>`).join("");
+    document.querySelectorAll(".direct").forEach(b=>b.onclick=()=>directToDeal(b.dataset.store,b.dataset.name));
+    return;
+  }
   $("list").innerHTML=rows.length?rows.map(d=>{
     const off=Math.round((1-d.price/d.old)*100), id=d.name+"|"+d.store, fav=favs.includes(id);
     return `<div class="card"><div class="top"><div><div class="name">${d.name}</div>
@@ -415,7 +506,17 @@ const SUGGESTIONS=[...new Set([
  ...CITIES.filter(c=>c!=="כל הארץ").map(c=>"מבצעים ב"+c),
  "טלוויזיה 55 אינץ Samsung QLED","טלוויזיה 65 אינץ LG OLED","טלוויזיה 43 אינץ TCL","מסך 27 אינץ QHD 180Hz","מסך 32 אינץ TCL",
  "מסך גיימינג גדול","כונן אחסון מהיר","מקרר גדול למשפחה","מכונת קפה קפסולות",
- "טלוויזיה חכמה לסלון","נעלי ריצה","מזגן חסכוני","שואב רובוטי לבית","קפה טחון","שמן זית"
+ "טלוויזיה חכמה לסלון","נעלי ריצה","מזגן חסכוני","שואב רובוטי לבית","קפה טחון","שמן זית",
+ "Nutrilon שלב 1","Nutrilon שלב 2","Nutrilon שלב 3","Similac","Materna","Aptamil","Pampers","Huggies","חיתולים","עגלת תינוק","טיולון","בקבוק תינוק","מוצץ",
+ "חלב","לחם","ביצים","גבינה צהובה","קוטג'","יוגורט","חמאה","שוקולד","ביסלי","במבה","קפה נמס","סוכר","קמח","אורז","פסטה","טונה","שמן קנולה","מים מינרליים","קולה","בירה","יין",
+ "שמפו","סבון","משחת שיניים","דאודורנט","קרם ידיים","ויטמינים","אקמול","אופטלגין",
+ "אייפון","iPhone","Samsung Galaxy","טלפון נייד","טאבלט","iPad","מקלדת","עכבר","מדפסת","ראוטר",
+ "תנור","כיריים","מדיח כלים","מיקרוגל","טוסטר","קומקום","בלנדר","מיקסר","שואב אבק","מגהץ",
+ "ארון בגדים","שולחן אוכל","כיסא","מיטת יחיד","מיטה זוגית","ספת רייש","שטיח","וילון","מנורה",
+ "אופניים חשמליים","קורקינט","הליכון","משקולות","מזרן יוגה","כדורגל","בגד ים",
+ "חולצה","מכנסיים","שמלה","נעלי ספורט","תיק גב","שעון יד","משקפי שמש","בושם",
+ "לגו","צעצוע","בובה","משחק קופסה","פאזל",
+ "צמיגים","מצבר לרכב","שמן מנוע","מזון לכלב","מזון לחתול","חול לחתול"
 ])];
 function contextualSuggestions(q){
   const out=[];
@@ -456,9 +557,9 @@ function showSuggest(){
     box.style.display="none";parseQuery($("q").value);render();
   });
 }
-$("go").onclick=()=>{$("suggest").style.display="none";searchAllSites($("q").value);};
+$("go").onclick=()=>{$("suggest").style.display="none";parseQuery($("q").value);render();$("title").scrollIntoView({behavior:"smooth"});};
 $("allSites").onclick=()=>searchAllSites($("q").value);
-$("q").addEventListener("keydown",e=>{if(e.key==="Enter")searchAllSites($("q").value);});
+$("q").addEventListener("keydown",e=>{if(e.key==="Enter"){$("suggest").style.display="none";parseQuery($("q").value);render();$("title").scrollIntoView({behavior:"smooth"});}});
 $("q").addEventListener("input",()=>{parseQuery($("q").value);showSuggest();render();});
 $("q").addEventListener("focus",showSuggest);
 document.addEventListener("click",e=>{if(!e.target.closest(".search"))$("suggest").style.display="none";});

@@ -91,7 +91,7 @@ footer{text-align:center;color:#94a3b8;font-size:12px;padding:18px}
   <div id="list"></div>
 
 </main>
-<footer>מחיר בעיר • גרסה 2.2</footer>
+<footer>מחיר בעיר • גרסה 2.3</footer>
 
 <script>
 const CITIES=["כל הארץ","אשדוד","תל אביב","ירושלים","חיפה","באר שבע","ראשון לציון","פתח תקווה","נתניה","אילת"];
@@ -435,6 +435,31 @@ function chips(el,items,get,set){
 }
 function money(n){return n.toLocaleString("he-IL",{maximumFractionDigits:n%1?2:0})+" ₪";}
 
+
+const CLUBS=[
+ ["הייטקזון","שוברים והנחות לחברי הייטק, כולל סופר, פארם וחשמל",q=>"https://www.myvaad.co.il/search?q="+encodeURIComponent(q),["הכל"]],
+ ["ביחד בשבילך","שוברי קנייה מוזלים לרשתות סופר, פארם ואופנה",q=>"https://www.beyahad.co.il/search?q="+encodeURIComponent(q),["הכל"]],
+ ["חבר","הנחות ושוברים לאנשי קבע וגמלאי צה\"ל",q=>"https://www.hvr.co.il/search?q="+encodeURIComponent(q),["הכל"]],
+ ["קרנות השוטרים","שוברים והנחות לשוטרים ומשפחותיהם",q=>"https://www.kranot.org.il/search?q="+encodeURIComponent(q),["הכל"]],
+ ["אשמורת","שוברי קנייה למורים ועובדי הוראה",q=>"https://www.ashmoret.co.il/search?q="+encodeURIComponent(q),["הכל"]],
+ ["שלך","שוברים והנחות לעובדי המדינה",q=>"https://www.shelcha.co.il/search?q="+encodeURIComponent(q),["הכל"]],
+ ["טוב פלוס","שוברים מוזלים לסופר, פארם ובילויים",q=>"https://www.tovplus.co.il/search?q="+encodeURIComponent(q),["הכל"]],
+ ["פיס פלוס","הטבות ושוברים למנויי מפעל הפיס",q=>"https://www.paisplus.co.il/search?q="+encodeURIComponent(q),["הכל"]],
+ ["לאומי גודיז","הטבות ושוברים ללקוחות לאומי",q=>"https://www.leumi.co.il/goodies/search?q="+encodeURIComponent(q),["הכל"]],
+ ["פועלים וונדר","שוברים והטבות ללקוחות הפועלים",q=>"https://www.bankhapoalim.co.il/wonder/search?q="+encodeURIComponent(q),["הכל"]],
+ ["מקס","הטבות ושוברים למחזיקי כרטיס מקס",q=>"https://www.max.co.il/benefits/search?q="+encodeURIComponent(q),["הכל"]],
+ ["כאל","הטבות ושוברים למחזיקי כרטיס כאל",q=>"https://www.cal-online.co.il/benefits/search?q="+encodeURIComponent(q),["הכל"]],
+ ["ישראכרט","הטבות ושוברים למחזיקי ישראכרט",q=>"https://www.isracard.co.il/benefits/search?q="+encodeURIComponent(q),["הכל"]],
+ ["HOT Club","הנחות לחברי ארגון המהנדסים והטכנאים",q=>"https://www.hotclub.co.il/search?q="+encodeURIComponent(q),["הכל"]]
+];
+function clubsHtml(q){
+  if(!q||q.length<2)return "";
+  return `<h2>הנחות מועדונים על ${q}</h2>
+  <div class="note" style="margin-bottom:10px">לפני הקנייה בדוק שובר מוזל במועדון שלך. המחיר עם שובר יכול להיות נמוך מהמחיר בחנות.</div>`+
+  CLUBS.map(([name,desc,url])=>`<div class="card"><div class="name">🎟️ ${name}</div>
+    <div class="store">${desc}</div>
+    <button class="club" data-url="${url(q)}" style="width:100%;margin-top:9px;background:#7c3aed;color:#fff;border:none;padding:10px;border-radius:12px;font-size:15px;font-weight:700">בדוק הנחה ב${name} ←</button></div>`).join("");
+}
 let liveCache={}, livePending="";
 function liveCardsHtml(q){
   if(!q||q.length<2)return "";
@@ -448,7 +473,7 @@ function liveCardsHtml(q){
       <div class="store">${store}${city==="כל הארץ"?"":" • "+city}</div></div>
       <div class="price">${priceHtml}</div></div>
       <button class="direct" data-store="${store}" data-name="${q}" style="width:100%;margin-top:9px;background:#16a34a;color:#fff;border:none;padding:10px;border-radius:12px;font-size:15px;font-weight:700">כניסה ישירה לאתר החנות ←</button></div>`;
-  }).join("");
+  }).join("")+clubsHtml(q);
 }
 function fetchLive(q){
   if(!q||q.length<2||livePending===q)return;
@@ -515,6 +540,7 @@ function render(){
       <div class="meta">בדוק מחיר חי וזמינות ישירות באתר החנות</div>
       <button class="direct" data-store="${store}" data-name="${q}" style="width:100%;margin-top:9px;background:#16a34a;color:#fff;border:none;padding:10px;border-radius:12px;font-size:15px;font-weight:700">כניסה ישירה לאתר החנות ←</button></div>`).join("");
     document.querySelectorAll(".direct").forEach(b=>b.onclick=()=>directToDeal(b.dataset.store,b.dataset.name));
+    document.querySelectorAll(".club").forEach(b=>b.onclick=()=>{location.href=b.dataset.url;});
     fetchLive(q);
     return;
   }
@@ -535,6 +561,7 @@ function render(){
     localStorage.setItem("favs",JSON.stringify(favs));render();
   });
   document.querySelectorAll(".direct").forEach(b=>b.onclick=()=>directToDeal(b.dataset.store,b.dataset.name));
+    document.querySelectorAll(".club").forEach(b=>b.onclick=()=>{location.href=b.dataset.url;});
   fetchLive(q);
 }
 const SUGGESTIONS=[...new Set([

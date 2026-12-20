@@ -110,6 +110,11 @@ public class MainActivity extends Activity {
                         while (m.find()) {
                             try {
                                 double v = Double.parseDouble(m.group(1).replace(",", ""));
+                                int from = Math.max(0, m.start() - 30);
+                                int to = Math.min(html.length(), m.end() + 30);
+                                String ctx = html.substring(from, to);
+                                if (ctx.contains("ל-100") || ctx.contains("ל-1 ") || ctx.contains("ליחידה")
+                                        || ctx.contains("לק\"ג") || ctx.contains("לליטר") || ctx.contains("per 100")) continue;
                                 if (v >= 2 && v <= 50000) prices.add(v);
                             } catch (Exception ignored) {}
                         }
@@ -117,6 +122,10 @@ public class MainActivity extends Activity {
                     }
                     if (prices.isEmpty()) return null;
                     Collections.sort(prices);
+                    double median = prices.get(prices.size() / 2);
+                    for (double v : prices) {
+                        if (v >= median * 0.3) return v;
+                    }
                     return prices.get(0);
                 } catch (Exception e) {
                     return null;

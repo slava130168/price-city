@@ -64,15 +64,15 @@ public class MainActivity extends Activity {
             }
         }, "Android");
         FrameLayout root = new FrameLayout(this);
-        root.addView(web, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         priceWeb = new WebView(this);
         WebSettings ps0 = priceWeb.getSettings();
         ps0.setJavaScriptEnabled(true);
         ps0.setDomStorageEnabled(true);
         ps0.setUserAgentString("Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36");
-        priceWeb.setAlpha(0f);
-        root.addView(priceWeb, new FrameLayout.LayoutParams(2, 2));
+        root.addView(priceWeb, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        root.addView(web, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
         web.loadUrl("file:///android_asset/index.html");
     }

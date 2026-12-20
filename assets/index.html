@@ -56,7 +56,7 @@ footer{text-align:center;color:#94a3b8;font-size:12px;padding:18px}
     <div id="suggest"></div>
   </div>
   <button id="allSites" style="width:100%;margin-top:10px;background:#16a34a;color:#fff;border:none;padding:13px;border-radius:14px;font-size:16px;font-weight:700">🔍 חפש בכל החנויות</button>
-  <div class="note" style="margin-top:10px">לחיצה אחת פותחת חיפוש ישירות באתרי החנויות עצמן, בלי אתרי השוואה. בכל כרטיס, הכפתור נכנס ישירות לאתר החנות של המבצע. המחירים בכרטיסים הם מחירי הדגמה.</div>
+  <div class="note" style="margin-top:10px">לחיצה אחת פותחת חיפוש ישירות באתרי החנויות עצמן, בלי אתרי השוואה. בכל כרטיס, הכפתור נכנס ישירות לאתר החנות של המבצע. המחירים החיים נטענים ישירות מאתרי החנויות. כרטיסי המבצעים למטה הם הדגמה.</div>
 
   <h2>עיר</h2>
   <div class="chips" id="cities"></div>
@@ -91,7 +91,7 @@ footer{text-align:center;color:#94a3b8;font-size:12px;padding:18px}
   <div id="list"></div>
 
 </main>
-<footer>מחיר בעיר • גרסה 2.1</footer>
+<footer>מחיר בעיר • גרסה 2.2</footer>
 
 <script>
 const CITIES=["כל הארץ","אשדוד","תל אביב","ירושלים","חיפה","באר שבע","ראשון לציון","פתח תקווה","נתניה","אילת"];
@@ -434,6 +434,42 @@ function chips(el,items,get,set){
   el.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{set(b.dataset.v);render();});
 }
 function money(n){return n.toLocaleString("he-IL",{maximumFractionDigits:n%1?2:0})+" ₪";}
+
+let liveCache={}, livePending="";
+function liveCardsHtml(q){
+  if(!q||q.length<2)return "";
+  const stores=relevantStores(q);
+  return `<h2>מחירים חיים עכשיו מהחנויות</h2>`+stores.map(store=>{
+    const key=q+"|"+store, cached=liveCache[key];
+    const priceHtml=cached===undefined?'<span class="live-price" data-store="'+store+'">טוען מחיר…</span>'
+      :cached?'<span class="live-price" data-store="'+store+'">מ-'+money(cached)+'</span>'
+      :'<span class="live-price" data-store="'+store+'">לחץ לבדיקת מחיר</span>';
+    return `<div class="card"><div class="top"><div><div class="name">${q}</div>
+      <div class="store">${store}${city==="כל הארץ"?"":" • "+city}</div></div>
+      <div class="price">${priceHtml}</div></div>
+      <button class="direct" data-store="${store}" data-name="${q}" style="width:100%;margin-top:9px;background:#16a34a;color:#fff;border:none;padding:10px;border-radius:12px;font-size:15px;font-weight:700">כניסה ישירה לאתר החנות ←</button></div>`;
+  }).join("");
+}
+function fetchLive(q){
+  if(!q||q.length<2||livePending===q)return;
+  const stores=relevantStores(q).filter(store=>liveCache[q+"|"+store]===undefined);
+  if(!stores.length)return;
+  livePending=q;
+  const items=stores.map(store=>({store,url:storeSearchUrl(store,q)}));
+  if(window.Android&&Android.fetchPrices){Android.fetchPrices(JSON.stringify(items));}
+  else{stores.forEach(store=>liveCache[q+"|"+store]=null);livePending="";}
+}
+window.onLivePrices=function(json){
+  try{
+    const arr=JSON.parse(json), q=livePending;
+    arr.forEach(r=>{liveCache[q+"|"+r.store]=r.price||null;});
+    livePending="";
+    document.querySelectorAll(".live-price").forEach(el=>{
+      const v=liveCache[q+"|"+el.dataset.store];
+      el.textContent=v?("מ-"+money(v)):"לחץ לבדיקת מחיר";
+    });
+  }catch(e){}
+};
 function render(){
   chips($("cities"),CITIES,()=>city,v=>city=v);
   chips($("cats"),CATS,()=>cat,v=>{cat=v;sub="הכל";attrSel={};});
@@ -474,14 +510,15 @@ function render(){
   if(!rows.length&&q){
     const stores=relevantStores(q);
     $("title").textContent=`"${q}" בכל החנויות ${city==="כל הארץ"?"בארץ":"באזור "+city}`;
-    $("list").innerHTML=stores.map(store=>`<div class="card"><div class="name">${q}</div>
+    $("list").innerHTML=liveCardsHtml(q)+stores.map(store=>`<div class="card"><div class="name">${q}</div>
       <div class="store">${store}${city==="כל הארץ"?"":" • "+city}</div>
       <div class="meta">בדוק מחיר חי וזמינות ישירות באתר החנות</div>
       <button class="direct" data-store="${store}" data-name="${q}" style="width:100%;margin-top:9px;background:#16a34a;color:#fff;border:none;padding:10px;border-radius:12px;font-size:15px;font-weight:700">כניסה ישירה לאתר החנות ←</button></div>`).join("");
     document.querySelectorAll(".direct").forEach(b=>b.onclick=()=>directToDeal(b.dataset.store,b.dataset.name));
+    fetchLive(q);
     return;
   }
-  $("list").innerHTML=rows.length?rows.map(d=>{
+  $("list").innerHTML=liveCardsHtml(q)+(rows.length?rows.map(d=>{
     const off=Math.round((1-d.price/d.old)*100), id=d.name+"|"+d.store, fav=favs.includes(id);
     return `<div class="card"><div class="top"><div><div class="name">${d.name}</div>
       <div class="store">${d.store} • ${d.city}<br>${d.cat} › ${subOf(d)}</div></div>
@@ -491,13 +528,14 @@ function render(){
       <div class="meta">📍 ${d.km} ק"מ ממך &nbsp;•&nbsp; ⏰ בתוקף עד ${d.until}</div>
       <button class="fav ${fav?'on':''}" data-id="${id}">${fav?"♥":"♡"}</button>
       <button class="direct" data-store="${d.store}" data-name="${d.name}" style="width:100%;margin-top:9px;background:#16a34a;color:#fff;border:none;padding:10px;border-radius:12px;font-size:15px;font-weight:700">כניסה ישירה לאתר החנות ←</button></div>`;
-  }).join(""):'<div class="empty">לא נמצאו מבצעים. נסו עיר או חיפוש אחר.</div>';
+  }).join(""):'<div class="empty">לא נמצאו מבצעים. נסו עיר או חיפוש אחר.</div>');
   document.querySelectorAll(".fav").forEach(b=>b.onclick=()=>{
     const id=b.dataset.id;
     favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];
     localStorage.setItem("favs",JSON.stringify(favs));render();
   });
   document.querySelectorAll(".direct").forEach(b=>b.onclick=()=>directToDeal(b.dataset.store,b.dataset.name));
+  fetchLive(q);
 }
 const SUGGESTIONS=[...new Set([
  ...DEALS.map(d=>d.name),

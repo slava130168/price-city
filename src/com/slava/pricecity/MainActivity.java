@@ -6,6 +6,9 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
+import android.widget.TextView;
+import android.graphics.Color;
+import android.view.Gravity;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -73,6 +76,18 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         root.addView(web, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        priceLoading = new TextView(this);
+        priceLoading.setText("טוען מחירים מהחנויות…");
+        priceLoading.setTextSize(18);
+        priceLoading.setTextColor(Color.WHITE);
+        priceLoading.setBackgroundColor(Color.parseColor("#16A34A"));
+        priceLoading.setGravity(Gravity.CENTER);
+        priceLoading.setPadding(24, 24, 24, 24);
+        priceLoading.setVisibility(android.view.View.GONE);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.gravity = Gravity.TOP;
+        root.addView(priceLoading, lp);
         setContentView(root);
         web.loadUrl("file:///android_asset/index.html");
     }
@@ -83,18 +98,24 @@ public class MainActivity extends Activity {
     private int priceIndex;
     private WebView priceWeb;
     private boolean priceBusy;
+    private TextView priceLoading;
 
     private void startPriceQueue(String jsonItems) {
         try {
             priceQueue = new JSONArray(jsonItems);
             priceResults = new JSONArray();
             priceIndex = 0;
+            priceWeb.bringToFront();
+            priceLoading.setVisibility(android.view.View.VISIBLE);
+            priceLoading.bringToFront();
             nextPriceItem();
         } catch (Exception ignored) {}
     }
 
     private void nextPriceItem() {
         if (priceQueue == null || priceIndex >= priceQueue.length()) {
+            priceLoading.setVisibility(android.view.View.GONE);
+            web.bringToFront();
             String js = "window.onLivePrices && window.onLivePrices(" + JSONObject.quote(priceResults.toString()) + ")";
             web.evaluateJavascript(js, null);
             return;
@@ -103,6 +124,7 @@ public class MainActivity extends Activity {
         if (item == null) { priceIndex++; nextPriceItem(); return; }
         priceBusy = true;
         final JSONObject current = item;
+        priceLoading.setText("טוען מחיר מ" + current.optString("store") + "…");
         priceWeb.setWebViewClient(new WebViewClient() {
             @Override
             public void onPageFinished(WebView view, String url) {

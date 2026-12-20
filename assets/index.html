@@ -75,16 +75,23 @@ footer{text-align:center;color:#94a3b8;font-size:12px;padding:18px}
 
   <h2>מיון</h2>
   <select id="sort">
-    <option value="price">המחיר הנמוך ביותר</option>
-    <option value="discount">ההנחה הגדולה ביותר</option>
-    <option value="distance">הכי קרוב אליי</option>
+    <option value="price">מחיר: מהנמוך לגבוה</option>
+    <option value="priceDesc">מחיר: מהגבוה לנמוך</option>
+    <option value="discount">הנחה: מהגדולה לקטנה</option>
+    <option value="discountAsc">הנחה: מהקטנה לגדולה</option>
+    <option value="distance">מרחק: מהקרוב לרחוק</option>
+    <option value="distanceDesc">מרחק: מהרחוק לקרוב</option>
+    <option value="expiry">תוקף: מסתיים בקרוב קודם</option>
+    <option value="name">שם המוצר: א עד ת</option>
+    <option value="store">שם החנות: א עד ת</option>
+    <option value="city">עיר: א עד ת</option>
   </select>
 
   <h2 id="title">מבצעים</h2>
   <div id="list"></div>
 
 </main>
-<footer>מחיר בעיר • גרסה 1.8</footer>
+<footer>מחיר בעיר • גרסה 1.9</footer>
 
 <script>
 const CITIES=["כל הארץ","אשדוד","תל אביב","ירושלים","חיפה","באר שבע","ראשון לציון","פתח תקווה","נתניה","אילת"];
@@ -366,7 +373,20 @@ function render(){
   const q=$("q").value.trim();
   let rows=DEALS.filter(d=>(city==="כל הארץ"||d.city===city)&&(cat==="הכל"||d.cat===cat)&&(sub==="הכל"||subOf(d)===sub)&&matches(d,q)&&Object.entries(attrSel).every(([k,v])=>attrsOf(d)[k]===v));
   const sort=$("sort").value;
-  rows.sort((a,b)=>sort==="price"?a.price-b.price:sort==="distance"?a.km-b.km:(1-b.price/b.old)-(1-a.price/a.old));
+  const expiryVal=d=>{const[m,dd]=d.until.split(".").reverse();return (+m)*100+(+dd);};
+  const sorters={
+    price:(a,b)=>a.price-b.price,
+    priceDesc:(a,b)=>b.price-a.price,
+    discount:(a,b)=>(1-b.price/b.old)-(1-a.price/a.old),
+    discountAsc:(a,b)=>(1-a.price/a.old)-(1-b.price/b.old),
+    distance:(a,b)=>a.km-b.km,
+    distanceDesc:(a,b)=>b.km-a.km,
+    expiry:(a,b)=>expiryVal(a)-expiryVal(b),
+    name:(a,b)=>a.name.localeCompare(b.name,"he"),
+    store:(a,b)=>a.store.localeCompare(b.store,"he"),
+    city:(a,b)=>a.city.localeCompare(b.city,"he")
+  };
+  rows.sort(sorters[sort]||sorters.price);
   const best={};
   DEALS.forEach(d=>{if(best[d.name]===undefined||d.price<best[d.name])best[d.name]=d.price;});
   $("title").textContent=`מבצעים ${city==="כל הארץ"?"בכל הארץ":"ב"+city} (${rows.length})`;

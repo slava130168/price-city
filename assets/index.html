@@ -91,7 +91,7 @@ footer{text-align:center;color:#94a3b8;font-size:12px;padding:18px}
   <div id="list"></div>
 
 </main>
-<footer>מחיר בעיר • גרסה 2.9</footer>
+<footer>מחיר בעיר • גרסה 3.0</footer>
 
 <script>
 const CITIES=["כל הארץ","אשדוד","תל אביב","ירושלים","חיפה","באר שבע","ראשון לציון","פתח תקווה","נתניה","אילת"];
@@ -410,11 +410,13 @@ const STORE_GROUPS={
  "צעצועים":["טויס אר אס","שילב","באג"],
  "אופנה":["באג","מגה ספורט","איקאה"],
  "ספורט":["מגה ספורט","מצמן","באג"],
- "בית":["איקאה","מחסני חשמל","א.ל.מ"],
+ "בית":["מחסני חשמל","א.ל.מ","KSP","באג","איקאה"],
  "רכב":["אוטו דיפו","KSP","באג"]
 };
 function relevantStores(query){
   const q=(query||"").toLowerCase();
+  if(/roborock|dyson|dreame|irobot|שואב/.test(q))return ["KSP","אייבורי","באג","מחסני חשמל","א.ל.מ"];
+  if(/nutrilon|similac|materna|aptamil|חיתול|pampers|huggies/.test(q))return ["סופר-פארם","Be","שופרסל","רמי לוי","שילב"];
   for(const[r,c]of KEYWORD_SUB)if(r.test(q)&&STORE_GROUPS[c])return STORE_GROUPS[c];
   if(cat!=="הכל"&&STORE_GROUPS[cat])return STORE_GROUPS[cat];
   return ["KSP","אייבורי","באג","מחסני חשמל","א.ל.מ"];

@@ -129,10 +129,16 @@ public class MainActivity extends Activity {
         Runnable extract = new Runnable() {
             @Override public void run() {
                 if (done[0]) return;
-                wv.evaluateJavascript("document.body ? document.body.innerText : ''", value -> {
+                wv.evaluateJavascript("document.body ? JSON.stringify(document.body.innerText.split('\\n').filter(function(l){return l.indexOf('₪')>=0}).slice(0,300)) : '[]'", value -> {
                     if (done[0]) return;
                     String text = "";
-                    try { text = new JSONArray("[" + value + "]").optString(0); } catch (Exception ignored) {}
+                    try {
+                        String inner = new JSONArray("[" + value + "]").optString(0);
+                        JSONArray lines = new JSONArray(inner);
+                        StringBuilder sb = new StringBuilder();
+                        for (int i = 0; i < lines.length(); i++) sb.append(lines.optString(i)).append("\n");
+                        text = sb.toString();
+                    } catch (Exception ignored) {}
                     Double price = parsePrice(text);
                     if (price == null && tries[0] < 2) {
                         tries[0]++;

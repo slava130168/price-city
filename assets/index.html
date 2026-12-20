@@ -91,7 +91,7 @@ footer{text-align:center;color:#94a3b8;font-size:12px;padding:18px}
   <div id="list"></div>
 
 </main>
-<footer>מחיר בעיר • גרסה 2.0</footer>
+<footer>מחיר בעיר • גרסה 2.1</footer>
 
 <script>
 const CITIES=["כל הארץ","אשדוד","תל אביב","ירושלים","חיפה","באר שבע","ראשון לציון","פתח תקווה","נתניה","אילת"];
@@ -554,17 +554,24 @@ function showSuggest(){
   box.style.display="block";
   box.querySelectorAll("div").forEach(d=>d.onclick=()=>{
     $("q").value=d.textContent.replace(/^מבצעים ב/,"").replace(/ — כל המבצעים$/,"");
+    lastQuery="";resetFiltersForNewSearch($("q").value.trim());
     box.style.display="none";parseQuery($("q").value);render();
   });
+}
+let lastQuery="";
+function resetFiltersForNewSearch(q){
+  const isExtension=lastQuery&&q.toLowerCase().startsWith(lastQuery.toLowerCase());
+  if(q&&!isExtension){cat="הכל";sub="הכל";attrSel={};city="כל הארץ";$("sort").value="price";}
+  lastQuery=q;
 }
 $("go").onclick=()=>{$("suggest").style.display="none";parseQuery($("q").value);render();$("title").scrollIntoView({behavior:"smooth"});};
 $("allSites").onclick=()=>searchAllSites($("q").value);
 $("q").addEventListener("keydown",e=>{if(e.key==="Enter"){$("suggest").style.display="none";parseQuery($("q").value);render();$("title").scrollIntoView({behavior:"smooth"});}});
-$("q").addEventListener("input",()=>{parseQuery($("q").value);showSuggest();render();});
+$("q").addEventListener("input",()=>{resetFiltersForNewSearch($("q").value.trim());parseQuery($("q").value);showSuggest();render();});
 $("q").addEventListener("focus",showSuggest);
 document.addEventListener("click",e=>{if(!e.target.closest(".search"))$("suggest").style.display="none";});
 $("sort").onchange=render;
-$("reset").onclick=()=>{city="כל הארץ";cat="הכל";sub="הכל";attrSel={};$("q").value="";$("sort").value="price";render();};
+$("reset").onclick=()=>{city="כל הארץ";cat="הכל";sub="הכל";attrSel={};$("q").value="";lastQuery="";$("sort").value="price";render();};
 render();
 </script>
 </body>

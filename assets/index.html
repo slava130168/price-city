@@ -55,8 +55,8 @@ footer{text-align:center;color:#94a3b8;font-size:12px;padding:18px}
     <button id="go">חפש</button>
     <div id="suggest"></div>
   </div>
-  <button id="allSites" style="width:100%;margin-top:10px;background:#16a34a;color:#fff;border:none;padding:13px;border-radius:14px;font-size:16px;font-weight:700">🔍 חפש בכל האתרים</button>
-  <div class="note" style="margin-top:10px">לחיצה אחת מחפשת את המוצר בכל הרשתות והחנויות בישראל ומציגה את המחיר החי מהזול ליקר. המחירים בכרטיסים למטה הם מחירי הדגמה.</div>
+  <button id="allSites" style="width:100%;margin-top:10px;background:#16a34a;color:#fff;border:none;padding:13px;border-radius:14px;font-size:16px;font-weight:700">🔍 חפש בכל החנויות</button>
+  <div class="note" style="margin-top:10px">לחיצה אחת פותחת חיפוש ישירות באתרי החנויות עצמן, בלי אתרי השוואה. בכל כרטיס, הכפתור נכנס ישירות לאתר החנות של המבצע. המחירים בכרטיסים הם מחירי הדגמה.</div>
 
   <h2>עיר</h2>
   <div class="chips" id="cities"></div>
@@ -84,7 +84,7 @@ footer{text-align:center;color:#94a3b8;font-size:12px;padding:18px}
   <div id="list"></div>
 
 </main>
-<footer>מחיר בעיר • גרסה 1.7</footer>
+<footer>מחיר בעיר • גרסה 1.8</footer>
 
 <script>
 const CITIES=["כל הארץ","אשדוד","תל אביב","ירושלים","חיפה","באר שבע","ראשון לציון","פתח תקווה","נתניה","אילת"];
@@ -298,9 +298,45 @@ DEALS.push(
  {name:"מזגן Daikin 1.5 כ\"ס אינוורטר",cat:"חשמל",sub:"מיזוג",city:"תל אביב",store:"אלקטרה תל אביב",price:3590,old:4390,km:37,until:"31.12",attrs:{size:"1.5",brand:"Daikin",panel:"אינוורטר"}},
  {name:"אוזניות Apple AirPods",cat:"מחשבים",sub:"אודיו",city:"אשדוד",store:"באג ביג אשדוד",price:649,old:849,km:2.1,until:"31.12",attrs:{brand:"Apple",panel:"אוזניות כפתור"}}
 );
+const STORE_SEARCH=[
+ ["KSP",q=>"https://ksp.co.il/web/cat/?search="+encodeURIComponent(q)],
+ ["אייבורי",q=>"https://www.ivory.co.il/catalog.php?act=cat&q="+encodeURIComponent(q)],
+ ["באג",q=>"https://www.bug.co.il/search?q="+encodeURIComponent(q)],
+ ["מחסני חשמל",q=>"https://www.payngo.co.il/catalogsearch/result/?q="+encodeURIComponent(q)],
+ ["א.ל.מ",q=>"https://www.alm.co.il/catalogsearch/result/?q="+encodeURIComponent(q)],
+ ["שקם אלקטריק",q=>"https://www.shekem-electric.co.il/catalogsearch/result/?q="+encodeURIComponent(q)],
+ ["אור פי סי",q=>"https://www.orpc.co.il/search/"+encodeURIComponent(q)],
+ ["איקאה",q=>"https://www.ikea.com/il/he/search/?q="+encodeURIComponent(q)],
+ ["מגה ספורט",q=>"https://www.megasport.co.il/catalogsearch/result/?q="+encodeURIComponent(q)],
+ ["שופרסל",q=>"https://www.shufersal.co.il/online/he/search?text="+encodeURIComponent(q)],
+ ["רמי לוי",q=>"https://www.rami-levy.co.il/he/online/search?q="+encodeURIComponent(q)],
+ ["יוחננוף",q=>"https://yochananof.co.il/search?q="+encodeURIComponent(q)],
+ ["ויקטורי",q=>"https://www.victoryonline.co.il/search?q="+encodeURIComponent(q)],
+ ["נספרסו",q=>"https://www.nespresso.com/il/he/search?q="+encodeURIComponent(q)],
+ ["מצמן",q=>"https://www.matzman-merutz.co.il/catalogsearch/result/?q="+encodeURIComponent(q)],
+ ["הולנדיה",q=>"https://www.hollandia.co.il/?s="+encodeURIComponent(q)],
+ ["עמינח",q=>"https://www.aminach.co.il/?s="+encodeURIComponent(q)],
+ ["סימונס",q=>"https://www.simmons.co.il/?s="+encodeURIComponent(q)],
+ ["ד״ר גב",q=>"https://www.dr-gav.co.il/?s="+encodeURIComponent(q)],
+ ["אלקטרה",q=>"https://www.electra.co.il/search?q="+encodeURIComponent(q)],
+ ["תדיראן",q=>"https://www.tadiran-group.co.il/search?q="+encodeURIComponent(q)]
+];
+function storeSearchUrl(store,query){
+  const hit=STORE_SEARCH.find(([name])=>store.includes(name));
+  if(hit)return hit[1](query);
+  return "https://www.google.com/search?q="+encodeURIComponent(store+" "+query);
+}
+function openUrls(urls){
+  if(window.Android&&Android.openAll){Android.openAll(JSON.stringify(urls));}
+  else location.href=urls[0];
+}
 function searchAllSites(query){
   const q=(query||"").trim()||"מבצעים";
-  location.href="https://www.zap.co.il/search.aspx?keyword="+encodeURIComponent(q);
+  const mainStores=["KSP","אייבורי","באג","מחסני חשמל","א.ל.מ"];
+  openUrls(mainStores.map(name=>storeSearchUrl(name,q)));
+}
+function directToDeal(store,name){
+  location.href=storeSearchUrl(store,name);
 }
 let city="אשדוד", cat="הכל", sub="הכל", attrSel={};
 let favs=JSON.parse(localStorage.getItem("favs")||"[]");
@@ -343,14 +379,14 @@ function render(){
       ${d.price===best[d.name]?'<span class="badge best">🏆 הכי זול בארץ</span>':""}
       <div class="meta">📍 ${d.km} ק"מ ממך &nbsp;•&nbsp; ⏰ בתוקף עד ${d.until}</div>
       <button class="fav ${fav?'on':''}" data-id="${id}">${fav?"♥":"♡"}</button>
-      <button class="direct" data-name="${d.name}" style="width:100%;margin-top:9px;background:#16a34a;color:#fff;border:none;padding:10px;border-radius:12px;font-size:15px;font-weight:700">כניסה ישירה למחיר החי ←</button></div>`;
+      <button class="direct" data-store="${d.store}" data-name="${d.name}" style="width:100%;margin-top:9px;background:#16a34a;color:#fff;border:none;padding:10px;border-radius:12px;font-size:15px;font-weight:700">כניסה ישירה לאתר החנות ←</button></div>`;
   }).join(""):'<div class="empty">לא נמצאו מבצעים. נסו עיר או חיפוש אחר.</div>';
   document.querySelectorAll(".fav").forEach(b=>b.onclick=()=>{
     const id=b.dataset.id;
     favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];
     localStorage.setItem("favs",JSON.stringify(favs));render();
   });
-  document.querySelectorAll(".direct").forEach(b=>b.onclick=()=>searchAllSites(b.dataset.name));
+  document.querySelectorAll(".direct").forEach(b=>b.onclick=()=>directToDeal(b.dataset.store,b.dataset.name));
 }
 const SUGGESTIONS=[...new Set([
  ...DEALS.map(d=>d.name),

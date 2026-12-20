@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>מחיר בעיר</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#f4f6fb;color:#17203a}
+header{background:linear-gradient(135deg,#14532d,#16a34a);color:#fff;padding:22px 18px 18px;border-radius:0 0 24px 24px}
+header h1{margin:0;font-size:30px}
+header p{margin:6px 0 0;opacity:.92;font-size:15px}
+main{padding:16px;max-width:760px;margin:auto}
+.search{display:flex;gap:8px;position:relative}
+#suggest{position:absolute;top:60px;right:0;left:96px;background:#fff;border:2px solid #dbe3f0;border-radius:16px;box-shadow:0 12px 30px rgba(23,32,58,.16);z-index:20;overflow:hidden;display:none}
+#suggest div{padding:13px 16px;font-size:16px;cursor:pointer;border-bottom:1px solid #eef2f7}
+#suggest div:last-child{border-bottom:0}
+#suggest div:active{background:#f0fdf4}
+#suggest small{color:#94a3b8}
+.reset{background:#fff;color:#33415e;border:2px solid #dbe3f0;width:100%;padding:12px;margin-top:4px}
+input[type=search]{flex:1;padding:14px 16px;border:2px solid #dbe3f0;border-radius:16px;font-size:17px;background:#fff}
+button{border:0;border-radius:16px;padding:0 18px;background:#16a34a;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+h2{font-size:18px;margin:22px 0 10px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.chip{white-space:nowrap;background:#fff;border:2px solid #dbe3f0;color:#33415e;padding:9px 14px;border-radius:999px;font-size:15px;font-weight:600}
+.chip.on{background:#17203a;color:#fff;border-color:#17203a}
+select{width:100%;padding:13px;border:2px solid #dbe3f0;border-radius:14px;background:#fff;font-size:16px}
+.card{background:#fff;border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 4px 18px rgba(23,32,58,.07);position:relative}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.name{font-size:18px;font-weight:800;line-height:1.3}
+.store{color:#5b6b8c;margin-top:5px;font-size:14px;line-height:1.5}
+.price{font-size:26px;font-weight:900;color:#15803d;white-space:nowrap}
+.old{text-decoration:line-through;color:#94a3b8;font-size:15px;text-align:left}
+.badge{display:inline-block;background:#dcfce7;color:#166534;font-weight:800;border-radius:999px;padding:4px 10px;font-size:13px;margin-top:8px}
+.badge.best{background:#f59e0b;color:#fff}
+.fav{position:absolute;left:12px;bottom:12px;background:#f1f5f9;color:#64748b;width:42px;height:42px;border-radius:50%;font-size:20px;padding:0}
+.fav.on{color:#e11d48;background:#ffe4e6}
+.meta{margin-top:10px;color:#475569;font-size:14px}
+.sites{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.site{background:#fff;border:2px solid #dbe3f0;color:#17203a;padding:15px;border-radius:16px;font-size:16px}
+.note{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:16px;padding:13px 15px;font-size:14px;line-height:1.55}
+.empty{text-align:center;color:#64748b;padding:36px 10px;font-size:16px}
+footer{text-align:center;color:#94a3b8;font-size:13px;padding:24px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏷️ מחיר בעיר</h1>
+  <p>משווים מחירים ומבצעים לפי העיר שלך</p>
+</header>
+<main>
+  <div class="search">
+    <input id="q" type="search" autocomplete="off" placeholder="תיאור חופשי: למשל מסך גיימינג גדול בזול באשדוד">
+    <button id="go">חפש</button>
+    <div id="suggest"></div>
+  </div>
+
+  <h2>עיר</h2>
+  <div class="chips" id="cities"></div>
+
+  <h2>קטגוריה</h2>
+  <div class="chips" id="cats"></div>
+
+  <div id="subwrap" style="display:none">
+    <h2>תת־קטגוריה</h2>
+    <div class="chips" id="subs"></div>
+  </div>
+
+  <div id="attrs"></div>
+
+  <button class="reset" id="reset">↺ איפוס כל המסננים</button>
+
+  <h2>מיון</h2>
+  <select id="sort">
+    <option value="price">המחיר הנמוך ביותר</option>
+    <option value="discount">ההנחה הגדולה ביותר</option>
+    <option value="distance">הכי קרוב אליי</option>
+  </select>
+
+  <h2 id="title">מבצעים</h2>
+  <div id="list"></div>
+
+  <h2>בדיקת מחיר אמיתי ועדכני</h2>
+  <div class="note">המחירים בכרטיסים הם מחירי הדגמה לצורך הצגת האפליקציה. למחיר חי ועדכני, חפשו את המוצר באתרי ההשוואה והחנויות:</div>
+  <div style="height:12px"></div>
+  <div class="sites" id="sites"></div>
+</main>
+<footer>מחיר בעיר • גרסה 1.5</footer>
+
+<script>
+const CITIES=["כל הארץ","אשדוד","תל אביב","ירושלים","חיפה","באר שבע","ראשון לציון","פתח תקווה","נתניה","אילת"];
+const CATS=["הכל","מחשבים","חשמל","סופר","בית","ספורט"];
+const SUBS={
+ "מחשבים":["הכל","מסכים","אחסון","אודיו","מחשבים ניידים"],
+ "חשמל":["הכל","מקררים","קפה","מיזוג","טלוויזיות"],
+ "סופר":["הכל","קפה ותה","שמנים ורטבים","מזווה"],
+ "בית":["הכל","ריהוט","שינה","ניקיון"],
+ "ספורט":["הכל","נעליים","אופניים","כושר"]
+};
+const SUB_OF=[
+ [/מסך/,"מסכים"],[/NVMe|כונן/,"אחסון"],[/אוזניות/,"אודיו"],[/מחשב נייד/,"מחשבים ניידים"],
+ [/מקרר/,"מקררים"],[/מכונת קפה/,"קפה"],[/מזגן/,"מיזוג"],[/טלוויזיה/,"טלוויזיות"],
+ [/קפה טחון/,"קפה ותה"],[/שמן זית/,"שמנים ורטבים"],[/ספה/,"ריהוט"],[/מזרן/,"שינה"],
+ [/שואב/,"ניקיון"],[/נעלי/,"נעליים"],[/אופניים/,"אופניים"]
+];
+const DESC={
+ "מסכים":"מסך גיימינג גדול QHD מיני לד מהיר מחשב monitor gaming",
+ "אחסון":"דיסק כונן אחסון מהיר SSD NVMe מיני מחשב",
+ "אודיו":"אוזניות אלחוטיות בלוטוס ביטול רעשים מוזיקה",
+ "מחשבים ניידים":"לפטופ נייד לעבודה לימודים",
+ "מקררים":"מקרר גדול משפחתי מקפיא",
+ "קפה":"מכונת קפה קפסולות אספרסו",
+ "מיזוג":"מזגן קירור חימום אינוורטר חסכוני",
+ "טלוויזיות":"טלויזיה טלוויזיה חכמה 4K גדולה סלון",
+ "קפה ותה":"קפה טחון לשתייה בוקר",
+ "שמנים ורטבים":"שמן זית בישול סלט בריא",
+ "ריהוט":"ספה סלון ישיבה נוחה",
+ "שינה":"מזרן מיטה שינה זוגי",
+ "ניקיון":"שואב רובוטי ניקוי בית אוטומטי",
+ "נעליים":"נעלי ריצה ספורט הליכה",
+ "אופניים":"אופניים חשמליים נסיעה עיר",
+ "ריהוט":"ספה כורסה שולחן ארון סלון בית רהיטים",
+ "שינה":"מזרן מיטה כרית שמיכה שינה בית",
+ "ניקיון":"שואב רובוטי אלחוטי מכונת כביסה מייבש בית ניקוי",
+ "כושר":"משקולות הליכון יוגה אימון ספורט בית",
+ "מזווה":"אורז פסטה קמח שימורים דגני בוקר סופר מזון"
+};
+const ATTRS={
+ "טלוויזיות":[["גודל מסך (אינץ')","size",["32","43","50","55","65","75","85"]],["חברה","brand",["Samsung","LG","TCL","Sony","Hisense","Philips","Xiaomi","Panasonic"]],["סוג מסך","panel",["LED","QLED","OLED","Mini LED"]],["רזולוציה","res",["Full HD","4K","8K"]]],
+ "מסכים":[["גודל (אינץ')","size",["24","27","32","34"]],["רזולוציה","res",["FHD","QHD","4K"]],["קצב רענון","hz",["60Hz","144Hz","180Hz","240Hz"]],["חברה","brand",["TCL","Samsung","LG","Dell","MSI","Asus","Gigabyte","AOC"]]],
+ "אחסון":[["נפח","size",["512GB","1TB","2TB","4TB"]],["סוג","panel",["NVMe","SATA SSD","HDD"]],["חברה","brand",["Samsung","WD","Kingston","Crucial","Netac","Seagate","SanDisk"]]],
+ "מקררים":[["נפח (ליטר)","size",["300","400","500","600"]],["חברה","brand",["Samsung","LG","Bosch","Sharp","Haier","Electra","Amana"]],["מקפיא","panel",["תחתון","עליון","צד לצד"]]],
+ "קפה":[["סוג","panel",["קפסולות","פולי קפה","קפה טחון"]],["חברה","brand",["Nespresso","Philips","DeLonghi","Breville","Sage","Jura"]]],
+ "מיזוג":[["כוח סוס","size",["1","1.5","2","2.5"]],["חברה","brand",["Tadiran","Electra","Tornado","Mitsubishi","Daikin","Fujitsu"]],["טכנולוגיה","panel",["אינוורטר","רגיל"]]],
+ "נעליים":[["מידה","size",["40","41","42","43","44","45"]],["חברה","brand",["Hoka","Nike","Adidas","Asics","New Balance","Brooks","Saucony","Puma","Reebok","Mizuno","On"]],["סוג","panel",["ריצה","הליכה","אימון"]]],
+ "אודיו":[["סוג","panel",["אוזניות קשת","אוזניות כפתור","רמקול"]],["חברה","brand",["Sony","JBL","Bose","Samsung","Apple","Sennheiser"]]],
+ "מחשבים ניידים":[["גודל מסך","size",["13","14","15.6","16"]],["מעבד","panel",["i5","i7","Ryzen 5","Ryzen 7"]],["חברה","brand",["Lenovo","HP","Dell","Asus","Apple","MSI","Acer"]]],
+ "ריהוט":[["סוג","panel",["ספה","כורסה","שולחן","ארון","מיטה"]],["מושבים","size",["2","3","4","5"]],["חומר","res",["בד","עור","עץ","מתכת"]],["חברה","brand",["איקאה","הולנדיה","ד״ר גב","עמינח"]]],
+ "שינה":[["רוחב (ס״מ)","size",["90","120","140","160","180"]],["קשיות","panel",["רך","בינוני","קשה"]],["חברה","brand",["הולנדיה","עמינח","סימונס","ד״ר גב"]]],
+ "ניקיון":[["סוג","panel",["שואב רובוטי","שואב אלחוטי","מכונת כביסה","מייבש"]],["חברה","brand",["Roborock","Dyson","Samsung","LG","Bosch","iRobot","Dreame"]],["קיבולת","size",["7","8","9","10"]]],
+ "אופניים":[["סוג","panel",["חשמליים","רגילים","הרים","עיר"]],["גודל גלגל","size",["20","26","27.5","29"]],["חברה","brand",["מצמן","Trek","Specialized","Giant","Merida","Scott"]]],
+ "כושר":[["סוג","panel",["משקולות","הליכון","מזרן יוגה","אופני כושר"]],["משקל","size",["5","10","20","30"]],["חברה","brand",["York","ProForm","Adidas","Nike"]]],
+ "קפה ותה":[["סוג","panel",["קפה טחון","פולי קפה","קפסולות","תה"]],["משקל","size",["250","500","1000"]],["חברה","brand",["עלית","נספרסו","לנדוור","ויסוצקי"]]],
+ "שמנים ורטבים":[["סוג","panel",["שמן זית","שמן קנולה","חומץ","רוטב"]],["נפח (מ״ל)","size",["500","750","1000"]],["חברה","brand",["יד מרדכי","זיתא","אסם","היינץ"]]],
+ "מזווה":[["סוג","panel",["אורז","פסטה","קמח","שימורים","דגני בוקר"]],["חברה","brand",["אסם","סוגת","תלמה","שטראוס"]]]
+};
+const EXTRA=[
+ {name:'טלוויזיה Samsung 55" QLED 4K',cat:"חשמל",sub:"טלוויזיות",city:"אשדוד",store:"מחסני חשמל אשדוד",price:2290,old:2990,km:4.2,until:"31.12",attrs:{size:"55",brand:"Samsung",panel:"QLED",res:"4K"}},
+ {name:'טלוויזיה LG 65" OLED 4K',cat:"חשמל",sub:"טלוויזיות",city:"תל אביב",store:"א.ל.מ תל אביב",price:5490,old:6990,km:37,until:"31.12",attrs:{size:"65",brand:"LG",panel:"OLED",res:"4K"}},
+ {name:'טלוויזיה TCL 43" LED 4K',cat:"חשמל",sub:"טלוויזיות",city:"אשדוד",store:"באג ביג אשדוד",price:1190,old:1590,km:2.1,until:"29.12",attrs:{size:"43",brand:"TCL",panel:"LED",res:"4K"}},
+ {name:'טלוויזיה Hisense 75" Mini LED 4K',cat:"חשמל",sub:"טלוויזיות",city:"ראשון לציון",store:"מחסני חשמל ראשון",price:3990,old:4990,km:25,until:"31.12",attrs:{size:"75",brand:"Hisense",panel:"Mini LED",res:"4K"}},
+ {name:'טלוויזיה Sony 50" LED 4K',cat:"חשמל",sub:"טלוויזיות",city:"חיפה",store:"שקם אלקטריק חיפה",price:2190,old:2790,km:118,until:"30.12",attrs:{size:"50",brand:"Sony",panel:"LED",res:"4K"}},
+ {name:'טלוויזיה Philips 32" LED Full HD',cat:"חשמל",sub:"טלוויזיות",city:"אשדוד",store:"KSP אשדוד",price:790,old:990,km:3.4,until:"28.12",attrs:{size:"32",brand:"Philips",panel:"LED",res:"Full HD"}},
+ {name:'מסך Samsung 27" QHD 180Hz',cat:"מחשבים",sub:"מסכים",city:"אשדוד",store:"KSP אשדוד",price:990,old:1290,km:3.4,until:"31.12",attrs:{size:"27",brand:"Samsung",res:"QHD",hz:"180Hz"}},
+ {name:'מסך Dell 24" FHD 60Hz',cat:"מחשבים",sub:"מסכים",city:"פתח תקווה",store:"אייבורי פתח תקווה",price:590,old:790,km:42,until:"27.12",attrs:{size:"24",brand:"Dell",res:"FHD",hz:"60Hz"}},
+ {name:'מסך LG 34" QHD 144Hz',cat:"מחשבים",sub:"מסכים",city:"תל אביב",store:"באג תל אביב",price:1490,old:1890,km:37,until:"31.12",attrs:{size:"34",brand:"LG",res:"QHD",hz:"144Hz"}},
+ {name:"כונן Samsung NVMe 2TB",cat:"מחשבים",sub:"אחסון",city:"אשדוד",store:"KSP אשדוד",price:749,old:949,km:3.4,until:"31.12",attrs:{size:"2TB",brand:"Samsung",panel:"NVMe"}},
+ {name:"כונן Kingston SATA SSD 512GB",cat:"מחשבים",sub:"אחסון",city:"ירושלים",store:"אייבורי ירושלים",price:219,old:299,km:62,until:"28.12",attrs:{size:"512GB",brand:"Kingston",panel:"SATA SSD"}},
+ {name:"מקרר LG 600 ליטר צד לצד",cat:"חשמל",sub:"מקררים",city:"אשדוד",store:"א.ל.מ אשדוד",price:4990,old:6290,km:5,until:"31.12",attrs:{size:"600",brand:"LG",panel:"צד לצד"}},
+ {name:"מקרר Bosch 400 ליטר מקפיא תחתון",cat:"חשמל",sub:"מקררים",city:"חיפה",store:"מחסני חשמל חיפה",price:3190,old:3990,km:118,until:"31.12",attrs:{size:"400",brand:"Bosch",panel:"תחתון"}},
+ {name:"מזגן Electra 1.5 כ\"ס אינוורטר",cat:"חשמל",sub:"מיזוג",city:"אשדוד",store:"אלקטרה אשדוד",price:2890,old:3590,km:4.8,until:"31.12",attrs:{size:"1.5",brand:"Electra",panel:"אינוורטר"}},
+ {name:"נעלי Nike ריצה מידה 43",cat:"ספורט",sub:"נעליים",city:"אשדוד",store:"מגה ספורט אשדוד",price:349,old:499,km:2.4,until:"27.12",attrs:{size:"43",brand:"Nike",panel:"ריצה"}},
+ {name:"נעלי Asics הליכה מידה 42",cat:"ספורט",sub:"נעליים",city:"נתניה",store:"מגה ספורט נתניה",price:279,old:399,km:74,until:"27.12",attrs:{size:"42",brand:"Asics",panel:"הליכה"}}
+];
+function attrsOf(d){
+  if(d.attrs)return d.attrs;
+  const s=subOf(d);
+  if(s==="טלוויזיות")return{size:"55",brand:"TCL",panel:"LED",res:"4K"};
+  if(s==="מסכים")return{size:"32",brand:"TCL",res:"QHD",hz:"180Hz"};
+  if(s==="אחסון")return{size:"1TB",brand:"Netac",panel:"NVMe"};
+  if(s==="מקררים")return{size:"500",brand:"Samsung",panel:"תחתון"};
+  if(s==="קפה")return{brand:"Nespresso",panel:"קפסולות"};
+  if(s==="מיזוג")return{size:"1",brand:"Tadiran",panel:"אינוורטר"};
+  if(s==="נעליים")return{size:"43",brand:"Adidas",panel:"ריצה"};
+  if(s==="אודיו")return{brand:"Sony",panel:"אוזניות קשת"};
+  if(s==="מחשבים ניידים")return{size:"14",brand:"Lenovo",panel:"i5"};
+  if(s==="ריהוט")return{panel:"ספה",size:"3",res:"בד",brand:"איקאה"};
+  if(s==="שינה")return{size:"160",panel:"בינוני",brand:"הולנדיה"};
+  if(s==="ניקיון")return{panel:"שואב רובוטי",brand:"Roborock"};
+  if(s==="אופניים")return{panel:"חשמליים",size:"20",brand:"מצמן"};
+  if(s==="כושר")return{panel:"משקולות",size:"10",brand:"York"};
+  if(s==="קפה ותה")return{panel:"קפה טחון",size:"500",brand:"עלית"};
+  if(s==="שמנים ורטבים")return{panel:"שמן זית",size:"750",brand:"יד מרדכי"};
+  if(s==="מזווה")return{panel:"אורז",brand:"סוגת"};
+  return{};
+}
+const SYN={"טלויזיה":"טלוויזיה","טלוויזיות":"טלוויזיה","לפטופ":"מחשב נייד","דיסק":"כונן","מוניטור":"מסך","זול":"מבצע הנחה","בזול":"מבצע הנחה","גדול":"גדולה","חשמלי":"חשמליים"};
+function norm(s){return (s||"").toLowerCase().replace(/["'׳״]/g,"").trim();}
+function subOf(d){if(d.sub)return d.sub;for(const[r,s]of SUB_OF)if(r.test(d.name))return s;return "אחר";}
+function hay(d){return norm([d.name,d.store,d.city,d.cat,subOf(d),DESC[subOf(d)]||"",Object.values(attrsOf(d)).join(" "),"אינץ"].join(" "));}
+const KEYWORD_SUB=[
+ [/טלוויז|טלויז/,"חשמל","טלוויזיות"],[/מסך|מוניטור/,"מחשבים","מסכים"],
+ [/מקרר/,"חשמל","מקררים"],[/מזגן|מיזוג/,"חשמל","מיזוג"],
+ [/אוזניות|רמקול/,"מחשבים","אודיו"],[/כונן|דיסק|ssd|nvme/i,"מחשבים","אחסון"],
+ [/נעל/,"ספורט","נעליים"],[/מכונת קפה|אספרסו/,"חשמל","קפה"],
+ [/מחשב נייד|לפטופ/,"מחשבים","מחשבים ניידים"],[/שואב/,"בית","ניקיון"],
+ [/מזרן/,"בית","שינה"],[/ספה/,"בית","ריהוט"],[/אופניים/,"ספורט","אופניים"],
+ [/שמן זית|שמן|רוטב|חומץ/,"סופר","שמנים ורטבים"],[/קפה טחון|פולי קפה|תה/,"סופר","קפה ותה"],
+ [/ספה|כורסה|שולחן|ארון|ריהוט|סלון/,"בית","ריהוט"],
+ [/מזרן|מיטה|שינה|כרית|שמיכה/,"בית","שינה"],
+ [/שואב|מכונת כביסה|מייבש|ניקיון/,"בית","ניקיון"],
+ [/משקולות|הליכון|יוגה|כושר|אימון/,"ספורט","כושר"],
+ [/אורז|פסטה|קמח|שימורים|דגני בוקר|מזווה|סופר/,"סופר","מזווה"],
+ [/בית/,"בית","ריהוט"],[/ספורט/,"ספורט","נעליים"],[/חשמל/,"חשמל","טלוויזיות"],[/מחשב/,"מחשבים","מסכים"]
+];
+function parseQuery(q){
+  const t=norm(q); if(!t)return;
+  for(const[r,c,s]of KEYWORD_SUB){
+    if(r.test(t)){
+      if(cat!==c||sub!==s){cat=c;sub=s;attrSel={};city="כל הארץ";}
+      const defs=ATTRS[s]||[];
+      for(const[label,key,vals]of defs){
+        for(const v of vals){
+          const vv=norm(v);
+          const hit=key==="size"
+            ? new RegExp("(^|\\s)"+vv.replace(".","\\.")+"(\\s|אינץ|\"|$)").test(t)
+            : t.includes(vv);
+          if(hit)attrSel[key]=v;
+        }
+      }
+      return;
+    }
+  }
+  // Brand-only search: typing just "Hoka" / "Roborock" / "Tadiran" opens its subcategory
+  for(const[s,defs]of Object.entries(ATTRS)){
+    const brandDef=defs.find(d=>d[1]==="brand");
+    if(!brandDef)continue;
+    const brand=brandDef[2].find(b=>t.includes(norm(b)));
+    if(brand){
+      const c=Object.keys(SUBS).find(k=>SUBS[k].includes(s));
+      if(cat!==c||sub!==s){cat=c;sub=s;city="כל הארץ";}
+      attrSel={brand};
+      return;
+    }
+  }
+}
+function matches(d,q){
+  if(!q)return true;
+  const h=hay(d);
+  return norm(q).split(/\s+/).every(w=>{
+    const words=[w,...(SYN[w]?SYN[w].split(" "):[])];
+    return words.some(x=>h.includes(x))||["ב","של","עם","ל","הכי","לי","אני","מחפש","רוצה"].includes(w);
+  });
+}
+const DEALS=[
+ {name:'מסך TCL 32G64 QD-Mini LED 32"',cat:"מחשבים",city:"אשדוד",store:"באג ביג אשדוד",price:1299,old:1499,km:2.1,until:"31.12"},
+ {name:'מסך TCL 32G64 QD-Mini LED 32"',cat:"מחשבים",city:"ראשון לציון",store:"KSP ראשון לציון",price:1215,old:1499,km:24,until:"31.12"},
+ {name:'מסך TCL 32G64 QD-Mini LED 32"',cat:"מחשבים",city:"תל אביב",store:"אור פי סי",price:1219,old:1499,km:38,until:"28.12"},
+ {name:"כונן M.2 NVMe 1TB",cat:"מחשבים",city:"אשדוד",store:"KSP אשדוד",price:575,old:699,km:3.4,until:"27.12"},
+ {name:"כונן M.2 NVMe 1TB",cat:"מחשבים",city:"פתח תקווה",store:"אייבורי פתח תקווה",price:599,old:729,km:42,until:"27.12"},
+ {name:"אוזניות Bluetooth עם ביטול רעשים",cat:"מחשבים",city:"אשדוד",store:"מחסני חשמל אשדוד",price:349,old:499,km:4.2,until:"25.12"},
+ {name:"מקרר 500 ליטר מקפיא תחתון",cat:"חשמל",city:"אשדוד",store:"א.ל.מ אשדוד",price:3490,old:4290,km:5.0,until:"31.12"},
+ {name:"מקרר 500 ליטר מקפיא תחתון",cat:"חשמל",city:"באר שבע",store:"מחסני חשמל באר שבע",price:3290,old:4290,km:78,until:"31.12"},
+ {name:"מכונת קפה קפסולות",cat:"חשמל",city:"תל אביב",store:"נספרסו דיזנגוף",price:599,old:799,km:36,until:"26.12"},
+ {name:"מכונת קפה קפסולות",cat:"חשמל",city:"חיפה",store:"שקם אלקטריק חיפה",price:549,old:799,km:118,until:"26.12"},
+ {name:"מזגן עילי 1 כ\"ס אינוורטר",cat:"חשמל",city:"אשדוד",store:"תדיראן אשדוד",price:2190,old:2790,km:6.3,until:"31.12"},
+ {name:"קפה טחון 500 גרם",cat:"סופר",city:"אשדוד",store:"רמי לוי אשדוד",price:24.9,old:34.9,km:1.8,until:"24.12"},
+ {name:"קפה טחון 500 גרם",cat:"סופר",city:"ירושלים",store:"שופרסל ירושלים",price:27.9,old:34.9,km:62,until:"24.12"},
+ {name:"שמן זית 750 מ\"ל",cat:"סופר",city:"אשדוד",store:"יוחננוף אשדוד",price:29.9,old:42.9,km:2.7,until:"25.12"},
+ {name:"שמן זית 750 מ\"ל",cat:"סופר",city:"נתניה",store:"ויקטורי נתניה",price:32.9,old:42.9,km:74,until:"25.12"},
+ {name:"ספה תלת מושבית",cat:"בית",city:"ראשון לציון",store:"איקאה ראשון לציון",price:1990,old:2590,km:25,until:"31.12"},
+ {name:"מזרן זוגי 160x200",cat:"בית",city:"אשדוד",store:"הולנדיה אשדוד",price:2490,old:3490,km:3.9,until:"30.12"},
+ {name:"שואב אבק רובוטי",cat:"בית",city:"פתח תקווה",store:"באג פתח תקווה",price:899,old:1299,km:43,until:"28.12"},
+ {name:"נעלי ריצה",cat:"ספורט",city:"אשדוד",store:"מגה ספורט אשדוד",price:299,old:449,km:2.4,until:"27.12"},
+ {name:"נעלי ריצה",cat:"ספורט",city:"אילת",store:"מגה ספורט אילת (ללא מע\"מ)",price:255,old:449,km:300,until:"27.12"},
+ {name:"אופניים חשמליים",cat:"ספורט",city:"תל אביב",store:"מצמן תל אביב",price:3490,old:4490,km:37,until:"31.12"},
+ {name:"טלוויזיה 55\" 4K",cat:"חשמל",city:"אשדוד",store:"מחסני חשמל אשדוד",price:1790,old:2490,km:4.2,until:"29.12"},
+ {name:"טלוויזיה 55\" 4K",cat:"חשמל",city:"חיפה",store:"א.ל.מ חיפה",price:1690,old:2490,km:119,until:"29.12"},
+ {name:"מחשב נייד 14\" i5 / 16GB",cat:"מחשבים",city:"ירושלים",store:"KSP ירושלים",price:2790,old:3390,km:63,until:"31.12"}
+];
+DEALS.push(...EXTRA);
+DEALS.push(
+ {name:'טלוויזיה Samsung 85" QLED 4K',cat:"חשמל",sub:"טלוויזיות",city:"אשדוד",store:"מחסני חשמל אשדוד",price:6490,old:8490,km:4.2,until:"31.12",attrs:{size:"85",brand:"Samsung",panel:"QLED",res:"4K"}},
+ {name:'טלוויזיה LG 85" OLED 4K',cat:"חשמל",sub:"טלוויזיות",city:"תל אביב",store:"א.ל.מ תל אביב",price:8990,old:11990,km:37,until:"31.12",attrs:{size:"85",brand:"LG",panel:"OLED",res:"4K"}},
+ {name:'טלוויזיה TCL 85" Mini LED 4K',cat:"חשמל",sub:"טלוויזיות",city:"ראשון לציון",store:"באג ראשון לציון",price:5490,old:6990,km:25,until:"31.12",attrs:{size:"85",brand:"TCL",panel:"Mini LED",res:"4K"}},
+ {name:"ספה 3 מושבים בד אפור",cat:"בית",sub:"ריהוט",city:"אשדוד",store:"איקאה אשדוד",price:1790,old:2290,km:3.1,until:"31.12",attrs:{panel:"ספה",size:"3",res:"בד",brand:"איקאה"}},
+ {name:"ספה 4 מושבים עור",cat:"בית",sub:"ריהוט",city:"תל אביב",store:"ד״ר גב תל אביב",price:3990,old:5290,km:37,until:"31.12",attrs:{panel:"ספה",size:"4",res:"עור",brand:"ד״ר גב"}},
+ {name:"כורסה בד נוחה",cat:"בית",sub:"ריהוט",city:"חיפה",store:"איקאה חיפה",price:690,old:890,km:118,until:"29.12",attrs:{panel:"כורסה",size:"2",res:"בד",brand:"איקאה"}},
+ {name:"מזרן 160 קשה סימונס",cat:"בית",sub:"שינה",city:"אשדוד",store:"סימונס אשדוד",price:2890,old:3890,km:4.4,until:"31.12",attrs:{size:"160",panel:"קשה",brand:"סימונס"}},
+ {name:"מזרן 140 רך עמינח",cat:"בית",sub:"שינה",city:"ירושלים",store:"עמינח ירושלים",price:1890,old:2590,km:62,until:"30.12",attrs:{size:"140",panel:"רך",brand:"עמינח"}},
+ {name:"שואב רובוטי Roborock",cat:"בית",sub:"ניקיון",city:"אשדוד",store:"באג ביג אשדוד",price:1090,old:1490,km:2.1,until:"31.12",attrs:{panel:"שואב רובוטי",brand:"Roborock"}},
+ {name:"שואב אלחוטי Dyson",cat:"בית",sub:"ניקיון",city:"תל אביב",store:"מחסני חשמל תל אביב",price:1590,old:1990,km:37,until:"31.12",attrs:{panel:"שואב אלחוטי",brand:"Dyson"}},
+ {name:"מכונת כביסה Samsung 9 ק״ג",cat:"בית",sub:"ניקיון",city:"אשדוד",store:"א.ל.מ אשדוד",price:2190,old:2790,km:5,until:"31.12",attrs:{panel:"מכונת כביסה",brand:"Samsung",size:"9"}},
+ {name:"נעלי Adidas אימון מידה 44",cat:"ספורט",sub:"נעליים",city:"אשדוד",store:"מגה ספורט אשדוד",price:319,old:449,km:2.4,until:"27.12",attrs:{size:"44",brand:"Adidas",panel:"אימון"}},
+ {name:"משקולות York 20 ק״ג",cat:"ספורט",sub:"כושר",city:"אשדוד",store:"מגה ספורט אשדוד",price:249,old:349,km:2.4,until:"28.12",attrs:{panel:"משקולות",size:"20",brand:"York"}},
+ {name:"הליכון ProForm ביתי",cat:"ספורט",sub:"כושר",city:"פתח תקווה",store:"מגה ספורט פתח תקווה",price:2490,old:3290,km:43,until:"31.12",attrs:{panel:"הליכון",brand:"ProForm"}},
+ {name:"אופניים חשמליים מצמן 20 אינץ",cat:"ספורט",sub:"אופניים",city:"אשדוד",store:"מצמן אשדוד",price:3290,old:4290,km:3.8,until:"31.12",attrs:{panel:"חשמליים",size:"20",brand:"מצמן"}},
+ {name:"שמן זית יד מרדכי 750 מ״ל",cat:"סופר",sub:"שמנים ורטבים",city:"אשדוד",store:"רמי לוי אשדוד",price:31.9,old:44.9,km:1.8,until:"25.12",attrs:{panel:"שמן זית",size:"750",brand:"יד מרדכי"}},
+ {name:"אורז סוגת 1 ק״ג",cat:"סופר",sub:"מזווה",city:"אשדוד",store:"יוחננוף אשדוד",price:9.9,old:13.9,km:2.7,until:"25.12",attrs:{panel:"אורז",brand:"סוגת"}},
+ {name:"פסטה אסם 500 גרם",cat:"סופר",sub:"מזווה",city:"באר שבע",store:"שופרסל באר שבע",price:6.9,old:9.9,km:78,until:"25.12",attrs:{panel:"פסטה",brand:"אסם"}},
+ {name:"נעלי Hoka ריצה מידה 43",cat:"ספורט",sub:"נעליים",city:"אשדוד",store:"מגה ספורט אשדוד",price:549,old:699,km:2.4,until:"31.12",attrs:{size:"43",brand:"Hoka",panel:"ריצה"}},
+ {name:"נעלי Hoka ריצה מידה 44",cat:"ספורט",sub:"נעליים",city:"תל אביב",store:"מגה ספורט תל אביב",price:529,old:699,km:37,until:"31.12",attrs:{size:"44",brand:"Hoka",panel:"ריצה"}},
+ {name:"נעלי Hoka הליכה מידה 42",cat:"ספורט",sub:"נעליים",city:"ראשון לציון",store:"מגה ספורט ראשון",price:479,old:629,km:25,until:"30.12",attrs:{size:"42",brand:"Hoka",panel:"הליכה"}},
+ {name:"נעלי Brooks ריצה מידה 43",cat:"ספורט",sub:"נעליים",city:"אשדוד",store:"מגה ספורט אשדוד",price:499,old:649,km:2.4,until:"31.12",attrs:{size:"43",brand:"Brooks",panel:"ריצה"}},
+ {name:"נעלי Saucony ריצה מידה 42",cat:"ספורט",sub:"נעליים",city:"חיפה",store:"מגה ספורט חיפה",price:449,old:599,km:118,until:"30.12",attrs:{size:"42",brand:"Saucony",panel:"ריצה"}},
+ {name:"נעלי Puma אימון מידה 43",cat:"ספורט",sub:"נעליים",city:"אשדוד",store:"מגה ספורט אשדוד",price:279,old:399,km:2.4,until:"28.12",attrs:{size:"43",brand:"Puma",panel:"אימון"}},
+ {name:'טלוויזיה Xiaomi 55" QLED 4K',cat:"חשמל",sub:"טלוויזיות",city:"אשדוד",store:"באג ביג אשדוד",price:1690,old:2190,km:2.1,until:"31.12",attrs:{size:"55",brand:"Xiaomi",panel:"QLED",res:"4K"}},
+ {name:"שואב רובוטי Dreame",cat:"בית",sub:"ניקיון",city:"אשדוד",store:"מחסני חשמל אשדוד",price:1290,old:1690,km:4.2,until:"31.12",attrs:{panel:"שואב רובוטי",brand:"Dreame"}},
+ {name:"מזגן Daikin 1.5 כ\"ס אינוורטר",cat:"חשמל",sub:"מיזוג",city:"תל אביב",store:"אלקטרה תל אביב",price:3590,old:4390,km:37,until:"31.12",attrs:{size:"1.5",brand:"Daikin",panel:"אינוורטר"}},
+ {name:"אוזניות Apple AirPods",cat:"מחשבים",sub:"אודיו",city:"אשדוד",store:"באג ביג אשדוד",price:649,old:849,km:2.1,until:"31.12",attrs:{brand:"Apple",panel:"אוזניות כפתור"}}
+);
+const SITES=[
+ ["זאפ השוואת מחירים",q=>"https://www.zap.co.il/search.aspx?keyword="+encodeURIComponent(q)],
+ ["KSP",q=>"https://ksp.co.il/web/cat/?search="+encodeURIComponent(q)],
+ ["אייבורי",q=>"https://www.ivory.co.il/catalog.php?act=cat&q="+encodeURIComponent(q)],
+ ["באג",q=>"https://www.bug.co.il/search?q="+encodeURIComponent(q)],
+ ["LastPrice",q=>"https://www.lastprice.co.il/search?q="+encodeURIComponent(q)],
+ ["מחסני חשמל",q=>"https://www.payngo.co.il/catalogsearch/result/?q="+encodeURIComponent(q)]
+];
+let city="אשדוד", cat="הכל", sub="הכל", attrSel={};
+let favs=JSON.parse(localStorage.getItem("favs")||"[]");
+const $=id=>document.getElementById(id);
+function chips(el,items,get,set){
+  el.innerHTML=items.map(x=>`<button class="chip ${get()===x?'on':''}" data-v="${x}">${x}</button>`).join("");
+  el.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{set(b.dataset.v);render();});
+}
+function money(n){return n.toLocaleString("he-IL",{maximumFractionDigits:n%1?2:0})+" ₪";}
+function render(){
+  chips($("cities"),CITIES,()=>city,v=>city=v);
+  chips($("cats"),CATS,()=>cat,v=>{cat=v;sub="הכל";attrSel={};});
+  $("subwrap").style.display=cat==="הכל"?"none":"block";
+  if(cat!=="הכל")chips($("subs"),SUBS[cat]||["הכל"],()=>sub,v=>{sub=v;attrSel={};});
+  const defs=(sub!=="הכל"&&ATTRS[sub])?ATTRS[sub]:[];
+  $("attrs").innerHTML=defs.map(([label,key,vals])=>
+    `<h2>${label}</h2><div class="chips" data-key="${key}">`+
+    ["הכל",...vals].map(v=>`<button class="chip ${(attrSel[key]||"הכל")===v?'on':''}" data-v="${v}">${v}</button>`).join("")+
+    `</div>`).join("");
+  $("attrs").querySelectorAll(".chips").forEach(row=>{
+    row.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{
+      if(b.dataset.v==="הכל")delete attrSel[row.dataset.key];
+      else attrSel[row.dataset.key]=b.dataset.v;
+      render();
+    });
+  });
+  const q=$("q").value.trim();
+  let rows=DEALS.filter(d=>(city==="כל הארץ"||d.city===city)&&(cat==="הכל"||d.cat===cat)&&(sub==="הכל"||subOf(d)===sub)&&matches(d,q)&&Object.entries(attrSel).every(([k,v])=>attrsOf(d)[k]===v));
+  const sort=$("sort").value;
+  rows.sort((a,b)=>sort==="price"?a.price-b.price:sort==="distance"?a.km-b.km:(1-b.price/b.old)-(1-a.price/a.old));
+  const best={};
+  DEALS.forEach(d=>{if(best[d.name]===undefined||d.price<best[d.name])best[d.name]=d.price;});
+  $("title").textContent=`מבצעים ${city==="כל הארץ"?"בכל הארץ":"ב"+city} (${rows.length})`;
+  $("list").innerHTML=rows.length?rows.map(d=>{
+    const off=Math.round((1-d.price/d.old)*100), id=d.name+"|"+d.store, fav=favs.includes(id);
+    return `<div class="card"><div class="top"><div><div class="name">${d.name}</div>
+      <div class="store">${d.store} • ${d.city}<br>${d.cat} › ${subOf(d)}</div></div>
+      <div><div class="price">${money(d.price)}</div><div class="old">${money(d.old)}</div></div></div>
+      <span class="badge">-${off}% הנחה</span>
+      ${d.price===best[d.name]?'<span class="badge best">🏆 הכי זול בארץ</span>':""}
+      <div class="meta">📍 ${d.km} ק"מ ממך &nbsp;•&nbsp; ⏰ בתוקף עד ${d.until}</div>
+      <button class="fav ${fav?'on':''}" data-id="${id}">${fav?"♥":"♡"}</button></div>`;
+  }).join(""):'<div class="empty">לא נמצאו מבצעים. נסו עיר או חיפוש אחר.</div>';
+  document.querySelectorAll(".fav").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.id;
+    favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];
+    localStorage.setItem("favs",JSON.stringify(favs));render();
+  });
+  $("sites").innerHTML=SITES.map((s,i)=>`<button class="site" data-i="${i}">${s[0]}</button>`).join("");
+  document.querySelectorAll(".site").forEach(b=>b.onclick=()=>{
+    const query=$("q").value.trim()||"מבצעים";
+    location.href=SITES[+b.dataset.i][1](query);
+  });
+}
+const SUGGESTIONS=[...new Set([
+ ...DEALS.map(d=>d.name),
+ ...Object.values(ATTRS).flatMap(defs=>defs.filter(d=>d[1]==="brand").flatMap(d=>d[2])),
+ ...Object.values(SUBS).flat().filter(s=>s!=="הכל"),
+ ...CITIES.filter(c=>c!=="כל הארץ").map(c=>"מבצעים ב"+c),
+ "טלוויזיה 55 אינץ Samsung QLED","טלוויזיה 65 אינץ LG OLED","טלוויזיה 43 אינץ TCL","מסך 27 אינץ QHD 180Hz","מסך 32 אינץ TCL",
+ "מסך גיימינג גדול","כונן אחסון מהיר","מקרר גדול למשפחה","מכונת קפה קפסולות",
+ "טלוויזיה חכמה לסלון","נעלי ריצה","מזגן חסכוני","שואב רובוטי לבית","קפה טחון","שמן זית"
+])];
+function contextualSuggestions(q){
+  const out=[];
+  for(const[r,c,s]of KEYWORD_SUB){
+    if(!r.test(q))continue;
+    const word=q.split(/\s+/)[0];
+    const defs=ATTRS[s]||[];
+    const sizeDef=defs.find(d=>d[1]==="size");
+    const brandDef=defs.find(d=>d[1]==="brand");
+    const panelDef=defs.find(d=>d[1]==="panel");
+    const typedSize=sizeDef?sizeDef[2].find(v=>new RegExp("(^|\\s)"+norm(v).replace(".","\\.")+"(\\s|$)").test(q)):null;
+    const sizes=typedSize?[typedSize]:(sizeDef?sizeDef[2].slice(0,3):[""]);
+    const brands=brandDef?brandDef[2].slice(0,3):[""];
+    const panels=panelDef?panelDef[2].slice(0,3):[""];
+    for(const sz of sizes)for(let i=0;i<Math.max(brands.length,1);i++){
+      const parts=[word,sz?sz+" אינץ":"",brands[i]||"",panels[i]||""].filter(Boolean);
+      out.push(parts.join(" "));
+    }
+    out.push(s+" — כל המבצעים");
+    break;
+  }
+  return out;
+}
+function showSuggest(){
+  const q=norm($("q").value), box=$("suggest");
+  if(q.length<2){box.style.display="none";return;}
+  const last=q.split(/\s+/).pop();
+  const hits=[...new Set([
+    ...contextualSuggestions(q),
+    ...DEALS.filter(d=>matches(d,q)).map(d=>d.name),
+    ...SUGGESTIONS.filter(s=>norm(s).includes(last))
+  ])].slice(0,8);
+  if(!hits.length){box.style.display="none";return;}
+  box.innerHTML=hits.map(s=>`<div>${s}</div>`).join("");
+  box.style.display="block";
+  box.querySelectorAll("div").forEach(d=>d.onclick=()=>{
+    $("q").value=d.textContent.replace(/^מבצעים ב/,"").replace(/ — כל המבצעים$/,"");
+    box.style.display="none";parseQuery($("q").value);render();
+  });
+}
+$("go").onclick=()=>{$("suggest").style.display="none";render();};
+$("q").addEventListener("input",()=>{parseQuery($("q").value);showSuggest();render();});
+$("q").addEventListener("focus",showSuggest);
+document.addEventListener("click",e=>{if(!e.target.closest(".search"))$("suggest").style.display="none";});
+$("sort").onchange=render;
+$("reset").onclick=()=>{city="כל הארץ";cat="הכל";sub="הכל";attrSel={};$("q").value="";$("sort").value="price";render();};
+render();
+</script>
+</body>
+</html>

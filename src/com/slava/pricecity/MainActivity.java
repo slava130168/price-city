@@ -65,6 +65,11 @@ public class MainActivity extends Activity {
             public void fetchPrices(String jsonItems) {
                 runOnUiThread(() -> startPriceQueue(jsonItems));
             }
+
+            @JavascriptInterface
+            public void checkClubs(String jsonItems) {
+                runOnUiThread(() -> startClubQueue(jsonItems));
+            }
         }, "Android");
         FrameLayout root = new FrameLayout(this);
         rootLayout = root;
@@ -93,6 +98,97 @@ public class MainActivity extends Activity {
         web.loadUrl("file:///android_asset/index.html");
     }
 
+
+
+    private JSONArray clubResults;
+    private int clubRemaining;
+
+    private void startClubQueue(String jsonItems) {
+        try {
+            JSONArray items = new JSONArray(jsonItems);
+            clubResults = new JSONArray();
+            clubRemaining = items.length();
+            if (clubRemaining == 0) { finishAllClubs(); return; }
+            for (int i = 0; i < items.length(); i++) {
+                JSONObject item = items.optJSONObject(i);
+                if (item != null) loadClubItem(item);
+                else clubRemaining--;
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private void loadClubItem(JSONObject item) {
+        WebView wv = new WebView(this);
+        WebSettings ps = wv.getSettings();
+        ps.setJavaScriptEnabled(true);
+        ps.setDomStorageEnabled(true);
+        ps.setUserAgentString("Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36");
+        rootLayout.addView(wv, 0, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        final boolean[] done = {false};
+        final int[] tries = {0};
+        String terms = item.optString("terms");
+        Runnable extract = new Runnable() {
+            @Override public void run() {
+                if (done[0]) return;
+                String js = "(function(){var terms=" + JSONObject.quote(terms) + ".toLowerCase().split('|');"
+                    + "var links=[].slice.call(document.querySelectorAll('a[href]'));"
+                    + "for(var i=0;i<links.length;i++){var a=links[i];var href=a.href||'';"
+                    + "var txt=(a.innerText||a.textContent||'').trim().replace(/\\s+/g,' ');"
+                    + "var hay=(txt+' '+decodeURIComponent(href)).toLowerCase();"
+                    + "var isDeal=/\\/(item|deal|benefit|offer|product|coupon)\\//.test(href);"
+                    + "var hit=terms.some(function(t){return t&&hay.indexOf(t)>=0;});"
+                    + "if(isDeal&&hit&&txt.length>2)return JSON.stringify({url:href,title:txt.slice(0,90)});}"
+                    + "return 'null';})()";
+                wv.evaluateJavascript(js, value -> {
+                    if (done[0]) return;
+                    String found = null, title = null;
+                    try {
+                        String inner = new JSONArray("[" + value + "]").optString(0);
+                        if (inner != null && !inner.equals("null") && inner.length() > 2) {
+                            JSONObject o = new JSONObject(inner);
+                            found = o.optString("url"); title = o.optString("title");
+                        }
+                    } catch (Exception ignored) {}
+                    if (found == null && tries[0] < 2) {
+                        tries[0]++;
+                        wv.postDelayed(this, 2500);
+                        return;
+                    }
+                    done[0] = true;
+                    finishClubItem(item, found, title, wv);
+                });
+            }
+        };
+        wv.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView view, String url) {
+                view.postDelayed(extract, 2000);
+            }
+            @Override public void onReceivedError(WebView view, WebResourceRequest request, android.webkit.WebResourceError error) {
+                if (request.isForMainFrame() && !done[0]) { done[0] = true; finishClubItem(item, null, null, wv); }
+            }
+        });
+        wv.postDelayed(() -> { if (!done[0]) { done[0] = true; finishClubItem(item, null, null, wv); } }, 18000);
+        wv.loadUrl(item.optString("url"));
+    }
+
+    private void finishClubItem(JSONObject item, String url, String title, WebView wv) {
+        try {
+            JSONObject res = new JSONObject();
+            res.put("club", item.optString("club"));
+            res.put("store", item.optString("store"));
+            if (url != null && url.length() > 0) { res.put("url", url); res.put("title", title == null ? "" : title); }
+            clubResults.put(res);
+        } catch (Exception ignored) {}
+        if (wv != null) { rootLayout.removeView(wv); wv.destroy(); }
+        clubRemaining--;
+        if (clubRemaining <= 0) finishAllClubs();
+    }
+
+    private void finishAllClubs() {
+        String js = "window.onClubChecks && window.onClubChecks(" + JSONObject.quote(clubResults.toString()) + ")";
+        web.evaluateJavascript(js, null);
+    }
 
     private JSONArray priceResults;
     private int priceRemaining;
@@ -129,7 +225,7 @@ public class MainActivity extends Activity {
         Runnable extract = new Runnable() {
             @Override public void run() {
                 if (done[0]) return;
-                wv.evaluateJavascript("document.body ? JSON.stringify(document.body.innerText.split('\\n').filter(function(l){return l.indexOf('₪')>=0}).slice(0,300)) : '[]'", value -> {
+                wv.evaluateJavascript("(function(){var out=[];try{if(document.body){out=out.concat(document.body.innerText.split('\\n').filter(function(l){return l.indexOf('₪')>=0||l.indexOf('ש\\\"ח')>=0}).slice(0,300));}document.querySelectorAll('[data-price-amount]').forEach(function(e){var v=e.getAttribute('data-price-amount');if(v)out.push(v+' ₪');});document.querySelectorAll('meta[property=\"product:price:amount\"],meta[itemprop=\"price\"]').forEach(function(e){var v=e.getAttribute('content');if(v)out.push(v+' ₪');});document.querySelectorAll('script[type=\"application/ld+json\"]').forEach(function(s){try{var t=s.textContent;var m=t.match(/\"price\"\\s*:\\s*\"?([0-9]+(?:\\.[0-9]+)?)\"?/g);if(m)m.forEach(function(x){var n=x.replace(/[^0-9.]/g,'');if(n)out.push(n+' ₪');});}catch(e){}});}catch(e){}return JSON.stringify(out.slice(0,400));})()", value -> {
                     if (done[0]) return;
                     String text = "";
                     try {
@@ -186,7 +282,7 @@ public class MainActivity extends Activity {
     private Double parsePrice(String text) {
         if (text == null || text.isEmpty()) return null;
         List<Double> prices = new ArrayList<>();
-        Pattern pat = Pattern.compile("([0-9]{1,3}(?:,[0-9]{3})*(?:\\.[0-9]{1,2})?)\\s*\\u20AA|\\u20AA\\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\\.[0-9]{1,2})?)");
+        Pattern pat = Pattern.compile("([0-9]{1,3}(?:,[0-9]{3})*(?:\\.[0-9]{1,2})?)\\s*(?:\\u20AA|ש\"ח)|(?:\\u20AA|ש\"ח)\\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\\.[0-9]{1,2})?)");
         for (String line : text.split("\\n")) {
             if (line.contains("ל-100") || line.contains("ליחידה") || line.contains("לק\"ג")
                     || line.contains("לליטר") || line.contains("משלוח") || line.contains("per 100")) continue;

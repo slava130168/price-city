@@ -91,7 +91,7 @@ footer{text-align:center;color:#94a3b8;font-size:12px;padding:18px}
   <div id="list"></div>
 
 </main>
-<footer>מחיר בעיר • גרסה 3.9</footer>
+<footer>מחיר בעיר • גרסה 4.1</footer>
 
 <script>
 const CITIES=["כל הארץ","אשדוד","תל אביב","ירושלים","חיפה","באר שבע","ראשון לציון","פתח תקווה","נתניה","אילת"];
@@ -447,7 +447,7 @@ function money(n){return n.toLocaleString("he-IL",{maximumFractionDigits:n%1?2:0
 
 
 const CLUBS=[
- ["הייטקזון","שוברים והנחות לחברי הייטק, כולל סופר, פארם וחשמל",q=>"https://www.myvaad.co.il/search?q="+encodeURIComponent(q),["הכל"]],
+ ["הייטקזון","שוברים והנחות לחברי הייטק, כולל סופר, פארם וחשמל",q=>"https://www.htzone.co.il/?s="+encodeURIComponent(q),["הכל"]],
  ["ביחד בשבילך","שוברי קנייה מוזלים לרשתות סופר, פארם ואופנה",q=>"https://www.beyahad.co.il/search?q="+encodeURIComponent(q),["הכל"]],
  ["חבר","הנחות ושוברים לאנשי קבע וגמלאי צה\"ל",q=>"https://www.hvr.co.il/search?q="+encodeURIComponent(q),["הכל"]],
  ["קרנות השוטרים","שוברים והנחות לשוטרים ומשפחותיהם",q=>"https://www.kranot.org.il/search?q="+encodeURIComponent(q),["הכל"]],
@@ -495,27 +495,59 @@ const STORE_CLUBS={
  "ויקטורי":[["ביחד בשבילך","שובר סופר"],["טוב פלוס","שובר מוזל"]],
  "קרפור":[["ביחד בשבילך","שובר סופר"],["הייטקזון","שובר מוזל"]]
 };
+let clubCache={},clubPending="";
 function storeClubsHtml(store,q){
-  const clubs=(STORE_CLUBS[store]||[]).slice(0,4);
+  const clubs=(STORE_CLUBS[store]||[]).slice(0,4)
+    .map(([club,benefit])=>({club,benefit,found:clubCache[q+"|"+store+"|"+club]}))
+    .filter(x=>x.found&&x.found.url);
   if(!clubs.length)return "";
   return `<div style="margin-top:9px;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:12px;padding:9px 11px">
-    <div style="font-weight:800;color:#5b21b6;font-size:13px">🎟️ מועדונים והנחות ב${store}</div>`+
-    clubs.map(([club,benefit])=>{
-      const c=CLUBS.find(x=>x[0]===club);
-      const url=c?c[2](q+" "+store):"#";
-      return `<button class="club" data-url="${url}" style="display:block;width:100%;text-align:right;background:none;border:none;color:#17203a;padding:6px 0;font-size:14px;font-weight:600">• ${club} — ${benefit} על ${q} ב${store} ←</button>`;
-    }).join("")+`</div>`;
+    <div style="font-weight:800;color:#5b21b6;font-size:13px">🎟️ הנחת מועדון שנמצאה ב${store}</div>`+
+    clubs.map(({club,found})=>
+      `<button class="club" data-url="${found.url}" style="display:block;width:100%;text-align:right;background:none;border:none;color:#17203a;padding:6px 0;font-size:14px;font-weight:600">• ${club} — ${found.title||"לדף ההנחה"} ←</button>`
+    ).join("")+`</div>`;
 }
+function fetchClubs(q){
+  if(!q||q.length<2||clubPending===q)return;
+  const items=[];
+  relevantStores(q).forEach(store=>{
+    (STORE_CLUBS[store]||[]).slice(0,4).forEach(([club])=>{
+      if(clubCache[q+"|"+store+"|"+club]!==undefined)return;
+      const c=CLUBS.find(x=>x[0]===club);
+      if(!c)return;
+      items.push({club,store,url:c[2](store),terms:(store+"|"+q.split(" ")[0]).toLowerCase()});
+    });
+  });
+  if(!items.length)return;
+  clubPending=q;
+  if(window.Android&&Android.checkClubs){Android.checkClubs(JSON.stringify(items));}
+  else{items.forEach(it=>clubCache[q+"|"+it.store+"|"+it.club]=null);clubPending="";}
+}
+window.onClubChecks=function(json){
+  try{
+    const arr=JSON.parse(json),q=clubPending;
+    arr.forEach(r=>{clubCache[q+"|"+r.store+"|"+r.club]=r.url?{url:r.url,title:r.title}:null;});
+    clubPending="";
+    render();
+  }catch(e){}
+};
 let liveCache={}, livePending="";
 function liveCardsHtml(q){
   if(!q||q.length<2)return "";
-  const stores=relevantStores(q);
-  return `<h2>מחירים מהחנויות</h2>
-`+stores.map(store=>{
-    const key=q+"|"+store, cached=liveCache[key];
+  const desc=$("sort")&&$("sort").value==="priceDesc";
+  const entries=relevantStores(q).map((store,i)=>({store,i,cached:liveCache[q+"|"+store]}))
+    .filter(e=>e.cached!==null)
+    .sort((a,b)=>{
+      const ap=a.cached?a.cached.price:null, bp=b.cached?b.cached.price:null;
+      if(ap===null&&bp===null)return a.i-b.i;
+      if(ap===null)return 1;
+      if(bp===null)return -1;
+      return desc?bp-ap:ap-bp;
+    });
+  if(!entries.length)return "";
+  return `<h2>מחירים מהחנויות</h2>\n`+entries.map(({store,cached})=>{
     const priceHtml=cached===undefined?'<span class="live-price" data-store="'+store+'">טוען מחיר…</span>'
-      :cached?'<span class="live-price" data-store="'+store+'">מ-'+money(cached)+'</span>'
-      :'<span class="live-price" data-store="'+store+'">לחץ לבדיקת מחיר</span>';
+      :'<span class="live-price" data-store="'+store+'">'+(cached.market?"מחיר שוק מ-":"מ-")+money(cached.price)+'</span>';
     return `<div class="card"><div class="top"><div><div class="name">${q}</div>
       <div class="store">${store}${city==="כל הארץ"?"":" • "+city}</div></div>
       <div class="price">${priceHtml}</div></div>
@@ -541,7 +573,7 @@ function fetchLiveNow(q){
 window.onLivePrices=function(json){
   try{
     const arr=JSON.parse(json), q=livePending;
-    arr.forEach(r=>{liveCache[q+"|"+r.store]=r.price?(r.market?"מחיר שוק מ-"+money(r.price):"מ-"+money(r.price)):null;});
+    arr.forEach(r=>{liveCache[q+"|"+r.store]=r.price?{price:r.price,market:!!r.market}:null;});
     livePending="";
     render();
   }catch(e){}
@@ -589,7 +621,7 @@ function render(){
     document.querySelectorAll(".direct").forEach(b=>b.onclick=()=>directToDeal(b.dataset.store,b.dataset.name));
     document.querySelectorAll(".club").forEach(b=>b.onclick=()=>{location.href=b.dataset.url;});
     const lp=document.getElementById("loadPrices"); if(lp)lp.onclick=()=>{lp.textContent="טוען מחירים…";fetchLiveNow(lp.dataset.q);};
-    fetchLive(q);
+    fetchLive(q);fetchClubs(q);
     return;
   }
   $("list").innerHTML=liveCardsHtml(q)+(rows.length?rows.map(d=>{
@@ -611,7 +643,7 @@ function render(){
   document.querySelectorAll(".direct").forEach(b=>b.onclick=()=>directToDeal(b.dataset.store,b.dataset.name));
     document.querySelectorAll(".club").forEach(b=>b.onclick=()=>{location.href=b.dataset.url;});
     const lp=document.getElementById("loadPrices"); if(lp)lp.onclick=()=>{lp.textContent="טוען מחירים…";fetchLiveNow(lp.dataset.q);};
-  fetchLive(q);
+  fetchLive(q);fetchClubs(q);
 }
 const SUGGESTIONS=[...new Set([
  ...DEALS.map(d=>d.name),

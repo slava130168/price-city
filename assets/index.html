@@ -91,7 +91,7 @@ footer{text-align:center;color:#94a3b8;font-size:12px;padding:18px}
   <div id="list"></div>
 
 </main>
-<footer>מחיר בעיר • גרסה 4.1</footer>
+<footer>מחיר בעיר • גרסה 4.2</footer>
 
 <script>
 const CITIES=["כל הארץ","אשדוד","תל אביב","ירושלים","חיפה","באר שבע","ראשון לציון","פתח תקווה","נתניה","אילת"];
@@ -404,8 +404,8 @@ function openUrls(urls){
 }
 const STORE_GROUPS={
  "תינוקות":["סופר-פארם","Be","שופרסל","רמי לוי","שילב"],
- "סופר":["שופרסל","רמי לוי","יוחננוף","ויקטורי","קרפור"],
- "בריאות וטיפוח":["סופר-פארם","Be","שופרסל"],
+ "סופר":["שופרסל","רמי לוי","יוחננוף","ויקטורי","קרפור","סופר-פארם"],
+ "בריאות וטיפוח":["סופר-פארם","Be","שופרסל","רמי לוי"],
  "חיות מחמד":["פט פוינט","שופרסל","רמי לוי"],
  "צעצועים":["טויס אר אס","שילב","באג"],
  "אופנה":["באג","מגה ספורט","איקאה"],
@@ -416,9 +416,10 @@ const STORE_GROUPS={
 function relevantStores(query){
   const q=(query||"").toLowerCase();
   if(/roborock|dyson|dreame|irobot|שואב|טלוויז|מסך|מחשב|אייפון|iphone|samsung|טלפון|אוזניות|מקרר|מזגן|מכונת כביסה|תנור|מיקרוגל|קונסול|playstation|xbox/.test(q))return ["KSP","אייבורי","באג","מחסני חשמל","א.ל.מ"];
-  if(/nutrilon|similac|materna|aptamil|חיתול|pampers|huggies|תינוק|עגלה|טיולון/.test(q))return ["סופר-פארם","Be","שופרסל","רמי לוי","שילב"];
+  if(/superfarm|super-pharm|super pharm|סופר-פארם|סופר פארם/.test(q))return ["סופר-פארם","Be","שופרסל","רמי לוי"];
+  if(/nutrilon|similac|materna|aptamil|חיתול|pampers|huggies|תינוק|עגלה|טיולון|מוצץ|בקבוק תינוק/.test(q))return ["סופר-פארם","Be","שופרסל","רמי לוי","שילב"];
   if(/חלב|לחם|ביצים|גבינה|קוטג|יוגורט|שוקולד|קפה|סוכר|קמח|אורז|פסטה|טונה|שמן|בירה|יין|במבה|ביסלי/.test(q))return ["שופרסל","רמי לוי","יוחננוף","ויקטורי","קרפור"];
-  if(/שמפו|סבון|משחת שיניים|דאודורנט|קרם|ויטמין|בושם|אקמול/.test(q))return ["סופר-פארם","Be","שופרסל","רמי לוי"];
+  if(/שמפו|סבון|משחת שיניים|דאודורנט|קרם|ויטמין|בושם|אקמול|תרופ|כאב|חום|שיעול|אלרג|עדשות|איפור|לק |צבע שיער|גילוח|היגיינה|סולגאר|solgar|cerave|la roche/.test(q))return ["סופר-פארם","Be","שופרסל","רמי לוי"];
   if(/נעל|hoka|nike|adidas|אופניים|הליכון|משקולות|יוגה|כדור/.test(q))return ["מגה ספורט","מצמן","באג","KSP"];
   if(/ספה|מזרן|מיטה|ארון|שולחן|כיסא|שטיח|וילון|מנורה|איקאה/.test(q))return ["איקאה","מחסני חשמל","א.ל.מ","באג"];
   if(/חולצה|מכנס|שמלה|תיק|שעון|משקפי|בגד/.test(q))return ["באג","מגה ספורט","איקאה","KSP"];
@@ -519,6 +520,7 @@ function fetchClubs(q){
     });
   });
   if(!items.length)return;
+  items.splice(8);
   clubPending=q;
   if(window.Android&&Android.checkClubs){Android.checkClubs(JSON.stringify(items));}
   else{items.forEach(it=>clubCache[q+"|"+it.store+"|"+it.club]=null);clubPending="";}
@@ -559,11 +561,11 @@ let liveTimer=null;
 function fetchLive(q){
   if(!q||q.length<2)return;
   clearTimeout(liveTimer);
-  liveTimer=setTimeout(()=>fetchLiveNow(q),900);
+  liveTimer=setTimeout(()=>fetchLiveNow(q),600);
 }
 function fetchLiveNow(q){
   if(livePending===q)return;
-  const stores=relevantStores(q).filter(store=>liveCache[q+"|"+store]===undefined);
+  const stores=relevantStores(q).slice(0,6).filter(store=>liveCache[q+"|"+store]===undefined);
   if(!stores.length)return;
   livePending=q;
   const items=stores.map(store=>({store,url:storeSearchUrl(store,q),fallback:"https://www.zap.co.il/search.aspx?keyword="+encodeURIComponent(q)}));
@@ -578,6 +580,7 @@ window.onLivePrices=function(json){
     render();
   }catch(e){}
 };
+const BEST_PRICES={};DEALS.forEach(d=>{if(BEST_PRICES[d.name]===undefined||d.price<BEST_PRICES[d.name])BEST_PRICES[d.name]=d.price;});
 function render(){
   chips($("cities"),CITIES,()=>city,v=>city=v);
   chips($("cats"),CATS,()=>cat,v=>{cat=v;sub="הכל";attrSel={};});
@@ -612,8 +615,7 @@ function render(){
     city:(a,b)=>a.city.localeCompare(b.city,"he")
   };
   rows.sort(sorters[sort]||sorters.price);
-  const best={};
-  DEALS.forEach(d=>{if(best[d.name]===undefined||d.price<best[d.name])best[d.name]=d.price;});
+  const best=BEST_PRICES;
   $("title").textContent=`מבצעים ${city==="כל הארץ"?"בכל הארץ":"ב"+city} (${rows.length})`;
   if(!rows.length&&q){
     $("title").textContent=`"${q}" בכל החנויות ${city==="כל הארץ"?"בארץ":"באזור "+city}`;
@@ -713,7 +715,12 @@ function resetFiltersForNewSearch(q){
 $("go").onclick=()=>{$("suggest").style.display="none";parseQuery($("q").value);render();$("title").scrollIntoView({behavior:"smooth"});};
 $("allSites").onclick=()=>searchAllSites($("q").value);
 $("q").addEventListener("keydown",e=>{if(e.key==="Enter"){$("suggest").style.display="none";parseQuery($("q").value);render();$("title").scrollIntoView({behavior:"smooth"});}});
-$("q").addEventListener("input",()=>{resetFiltersForNewSearch($("q").value.trim());parseQuery($("q").value);showSuggest();render();});
+let inputTimer=null,suggestTimer=null;
+$("q").addEventListener("input",()=>{
+  clearTimeout(inputTimer);clearTimeout(suggestTimer);clearTimeout(liveTimer);
+  suggestTimer=setTimeout(showSuggest,150);
+  inputTimer=setTimeout(()=>{resetFiltersForNewSearch($("q").value.trim());parseQuery($("q").value);render();},280);
+});
 $("q").addEventListener("focus",showSuggest);
 document.addEventListener("click",e=>{if(!e.target.closest(".search"))$("suggest").style.display="none";});
 $("sort").onchange=render;

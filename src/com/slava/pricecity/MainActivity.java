@@ -102,27 +102,39 @@ public class MainActivity extends Activity {
 
     private JSONArray clubResults;
     private int clubRemaining;
+    private int clubGen = 0;
+    private final java.util.ArrayDeque<JSONObject> clubQueue = new java.util.ArrayDeque<>();
+    private int clubActive = 0;
 
     private void startClubQueue(String jsonItems) {
         try {
             JSONArray items = new JSONArray(jsonItems);
+            clubGen++;
+            clubQueue.clear(); clubActive = 0;
             clubResults = new JSONArray();
             clubRemaining = items.length();
             if (clubRemaining == 0) { finishAllClubs(); return; }
             for (int i = 0; i < items.length(); i++) {
                 JSONObject item = items.optJSONObject(i);
-                if (item != null) loadClubItem(item);
-                else clubRemaining--;
+                if (item != null) clubQueue.add(item); else clubRemaining--;
             }
+            pumpClubs(clubGen);
         } catch (Exception ignored) {}
     }
+    private void pumpClubs(int gen) {
+        while (gen == clubGen && clubActive < 2 && !clubQueue.isEmpty()) {
+            clubActive++;
+            loadClubItem(clubQueue.poll(), gen);
+        }
+    }
 
-    private void loadClubItem(JSONObject item) {
+    private void loadClubItem(JSONObject item, int gen) {
         WebView wv = new WebView(this);
         WebSettings ps = wv.getSettings();
         ps.setJavaScriptEnabled(true);
         ps.setDomStorageEnabled(true);
         ps.setUserAgentString("Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36");
+        ps.setBlockNetworkImage(true); ps.setLoadsImagesAutomatically(false);
         rootLayout.addView(wv, 0, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         final boolean[] done = {false};
@@ -150,29 +162,29 @@ public class MainActivity extends Activity {
                             found = o.optString("url"); title = o.optString("title");
                         }
                     } catch (Exception ignored) {}
-                    if (found == null && tries[0] < 2) {
+                    if (found == null && tries[0] < 1) {
                         tries[0]++;
-                        wv.postDelayed(this, 2500);
+                        wv.postDelayed(this, 1500);
                         return;
                     }
                     done[0] = true;
-                    finishClubItem(item, found, title, wv);
+                    finishClubItem(item, found, title, wv, gen);
                 });
             }
         };
         wv.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView view, String url) {
-                view.postDelayed(extract, 2000);
+                view.postDelayed(extract, 1200);
             }
             @Override public void onReceivedError(WebView view, WebResourceRequest request, android.webkit.WebResourceError error) {
-                if (request.isForMainFrame() && !done[0]) { done[0] = true; finishClubItem(item, null, null, wv); }
+                if (request.isForMainFrame() && !done[0]) { done[0] = true; finishClubItem(item, null, null, wv, gen); }
             }
         });
-        wv.postDelayed(() -> { if (!done[0]) { done[0] = true; finishClubItem(item, null, null, wv); } }, 18000);
+        wv.postDelayed(() -> { if (!done[0]) { done[0] = true; finishClubItem(item, null, null, wv, gen); } }, 10000);
         wv.loadUrl(item.optString("url"));
     }
 
-    private void finishClubItem(JSONObject item, String url, String title, WebView wv) {
+    private void finishClubItem(JSONObject item, String url, String title, WebView wv, int gen) {
         try {
             JSONObject res = new JSONObject();
             res.put("club", item.optString("club"));
@@ -180,9 +192,10 @@ public class MainActivity extends Activity {
             if (url != null && url.length() > 0) { res.put("url", url); res.put("title", title == null ? "" : title); }
             clubResults.put(res);
         } catch (Exception ignored) {}
-        if (wv != null) { rootLayout.removeView(wv); wv.destroy(); }
-        clubRemaining--;
-        if (clubRemaining <= 0) finishAllClubs();
+        if (wv != null) { rootLayout.removeView(wv); wv.stopLoading(); wv.destroy(); }
+        if (gen != clubGen) return;
+        clubActive--; clubRemaining--;
+        if (clubRemaining <= 0) finishAllClubs(); else pumpClubs(gen);
     }
 
     private void finishAllClubs() {
@@ -192,6 +205,9 @@ public class MainActivity extends Activity {
 
     private JSONArray priceResults;
     private int priceRemaining;
+    private int priceGen = 0;
+    private final java.util.ArrayDeque<JSONObject> priceQueue = new java.util.ArrayDeque<>();
+    private int priceActive = 0;
     private WebView priceWeb;
     private TextView priceLoading;
     private FrameLayout rootLayout;
@@ -199,6 +215,8 @@ public class MainActivity extends Activity {
     private void startPriceQueue(String jsonItems) {
         try {
             JSONArray items = new JSONArray(jsonItems);
+            priceGen++;
+            priceQueue.clear(); priceActive = 0;
             priceResults = new JSONArray();
             priceRemaining = items.length();
             priceLoading.setVisibility(android.view.View.VISIBLE);
@@ -206,18 +224,25 @@ public class MainActivity extends Activity {
             if (priceRemaining == 0) { finishAllPrices(); return; }
             for (int i = 0; i < items.length(); i++) {
                 JSONObject item = items.optJSONObject(i);
-                if (item != null) loadPriceItem(item);
-                else priceRemaining--;
+                if (item != null) priceQueue.add(item); else priceRemaining--;
             }
+            pumpPrices(priceGen);
         } catch (Exception ignored) {}
     }
+    private void pumpPrices(int gen) {
+        while (gen == priceGen && priceActive < 3 && !priceQueue.isEmpty()) {
+            priceActive++;
+            loadPriceItem(priceQueue.poll(), gen);
+        }
+    }
 
-    private void loadPriceItem(JSONObject item) {
+    private void loadPriceItem(JSONObject item, int gen) {
         WebView wv = new WebView(this);
         WebSettings ps = wv.getSettings();
         ps.setJavaScriptEnabled(true);
         ps.setDomStorageEnabled(true);
         ps.setUserAgentString("Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36");
+        ps.setBlockNetworkImage(true); ps.setLoadsImagesAutomatically(false);
         rootLayout.addView(wv, 0, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         final boolean[] done = {false};
@@ -236,31 +261,31 @@ public class MainActivity extends Activity {
                         text = sb.toString();
                     } catch (Exception ignored) {}
                     Double price = parsePrice(text);
-                    if (price == null && tries[0] < 4) {
+                    if (price == null && tries[0] < 2) {
                         tries[0]++;
                         wv.evaluateJavascript("window.scrollTo(0,800)", null);
-                        wv.postDelayed(this, 3000);
+                        wv.postDelayed(this, 1800);
                         return;
                     }
                     done[0] = true;
-                    finishPriceItem(item, price, wv);
+                    finishPriceItem(item, price, wv, gen);
                 });
             }
         };
         wv.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView view, String url) {
-                view.postDelayed(extract, 2000);
+                view.postDelayed(extract, 1200);
             }
             @Override public void onReceivedError(WebView view, WebResourceRequest request, android.webkit.WebResourceError error) {
-                if (request.isForMainFrame() && !done[0]) { done[0] = true; finishPriceItem(item, null, wv); }
+                if (request.isForMainFrame() && !done[0]) { done[0] = true; finishPriceItem(item, null, wv, gen); }
             }
         });
-        wv.postDelayed(() -> { if (!done[0]) extract.run(); }, 10000);
-        wv.postDelayed(() -> { if (!done[0]) { done[0] = true; finishPriceItem(item, null, wv); } }, 25000);
+        wv.postDelayed(() -> { if (!done[0]) extract.run(); }, 6000);
+        wv.postDelayed(() -> { if (!done[0]) { done[0] = true; finishPriceItem(item, null, wv, gen); } }, 12000);
         wv.loadUrl(item.optString("url"));
     }
 
-    private void finishPriceItem(JSONObject item, Double price, WebView wv) {
+    private void finishPriceItem(JSONObject item, Double price, WebView wv, int gen) {
         try {
             JSONObject res = new JSONObject();
             res.put("store", item.optString("store"));
@@ -268,9 +293,10 @@ public class MainActivity extends Activity {
             if (price != null) res.put("price", price);
             priceResults.put(res);
         } catch (Exception ignored) {}
-        if (wv != null) { rootLayout.removeView(wv); wv.destroy(); }
-        priceRemaining--;
-        if (priceRemaining <= 0) finishAllPrices();
+        if (wv != null) { rootLayout.removeView(wv); wv.stopLoading(); wv.destroy(); }
+        if (gen != priceGen) return;
+        priceActive--; priceRemaining--;
+        if (priceRemaining <= 0) finishAllPrices(); else pumpPrices(gen);
     }
 
     private void finishAllPrices() {
